@@ -216,6 +216,8 @@ main > [role="tablist"] { margin: 0 0 18px; }
 .dex-food-table th:first-child{width:44px;padding:4px}
 .dex-food-amount{justify-content:center;min-height:26px;white-space:nowrap;margin:1px 2px}
 
+.dex-mew-skill{max-width:420px;margin-block:8px}
+
 .party-heading { margin-bottom: 14px; }
 .party-layout { display: grid; grid-template-columns: minmax(0, 390px) minmax(0, 1fr); gap: 14px; align-items: start; }
 .party-inputs, .party-results { padding: 16px; }
@@ -1800,7 +1802,21 @@ const COTTONEE_ICON="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAYAA
  const index=new Map(DEX_DATA.map(p=>[p.id,p]));
  const fieldSelect=$('dexField');
  for(const field of FIELD_DATA.fields)fieldSelect.add(new Option(field.name,field.id));
- let selectedId=null,foodId='';
+ const mewSkills={
+  'ゆびをふる':4.00,
+  'きのみバースト':2.84,
+  'げんきオールS':3.37,
+  'エナジーチャージM':4.00,
+  'ゆめのかけらゲットS（ランダム）':4.00,
+  'おてつだいサポートS':4.00,
+  '食材ゲットS':4.00,
+  '料理パワーアップS':4.00,
+  '料理チャンスS':4.00,
+  'げんきエールS':4.39,
+  'エナジーチャージS（ランダム）':6.40,
+  'げんきチャージS':6.40
+ };
+ let selectedId=null,foodId='',mewSkill='ゆびをふる';
  const normalize=SleepLab.normalizeSearch;
  const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const nameFor=p=>alias[p.id]||p.name.split('（')[0];
@@ -1839,7 +1855,13 @@ const COTTONEE_ICON="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAYAA
  function details(p){
   const time=(p.time>=3600?Math.floor(p.time/3600)+'時間':'')+Math.floor(p.time%3600/60)+'分'+(p.time%60?p.time%60+'秒':'');
   const fields=locations.get(p.id);
-  return '<dl class="dex-stats"><div><dt>おてつだい時間</dt><dd>'+time+'</dd></div><div><dt>最大所持数</dt><dd>'+p.capacity+'個</dd></div><div><dt>食材確率</dt><dd>'+p.ing+'%</dd></div><div><dt>スキル確率</dt><dd>'+p.skill+'%</dd></div></dl><p><b>メインスキル</b> '+escape(p.skillName)+'</p><div class="dex-berry"><b>きのみ</b>'+produceIcon(DEX_BERRIES[p.berry],28)+escape(DEX_BERRIES[p.berry].name)+'</div><h4>食材構成</h4>'+foodTable(p)+
+  const isMew=p.id==='mew';
+  const skillRate=isMew?'<span id="dexMewRate" aria-live="polite">'+mewSkills[mewSkill].toFixed(2)+'%</span>':p.skill+'%';
+  const skill=isMew?'<div class="dex-mew-skill"><label for="dexMewSkill">メインスキル（オールマイティー）</label><select id="dexMewSkill">'+
+   Object.keys(mewSkills).map(name=>'<option'+(name===mewSkill?' selected':'')+'>'+escape(name)+'</option>').join('')+
+   '</select><p class="help">スキル確率は検証に基づく推定値です。 <a href="https://wikiwiki.jp/poke_sleep/ミュウ#z61951bb" target="_blank" rel="noopener">ミュウのスキル確率の出典</a></p></div>':
+   '<p><b>メインスキル</b> '+escape(p.skillName)+'</p>';
+  return '<dl class="dex-stats"><div><dt>おてつだい時間</dt><dd>'+time+'</dd></div><div><dt>最大所持数</dt><dd>'+p.capacity+'個</dd></div><div><dt>食材確率</dt><dd>'+p.ing+'%</dd></div><div><dt>スキル確率</dt><dd>'+skillRate+'</dd></div></dl>'+skill+'<div class="dex-berry"><b>きのみ</b>'+produceIcon(DEX_BERRIES[p.berry],28)+escape(DEX_BERRIES[p.berry].name)+'</div><h4>食材構成</h4>'+foodTable(p)+
    '<h4>進化条件</h4><ul>'+evolution(p)+'</ul><h4>出現フィールド・最低カビゴン評価（エナジー）</h4><ul>'+ (fields.length?fields.map(({field,rank})=>'<li>'+escape(field.name)+' · '+escape(rank.rank)+'（'+integer(rank.energy)+'）</li>').join(''):'<li>'+escape(extraFieldNames[p.id]||'通常フィールドの出現データなし')+'</li>')+'</ul>';
  }
  function cardLabel(p){
@@ -1881,6 +1903,11 @@ const COTTONEE_ICON="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAYAA
   const tile=$('dexGrid').querySelector('[data-dex-id="'+selectedId+'"]');
   selectPokemon(null);
   tile?.focus({preventScroll:true});
+ });
+ $('dexDetail').addEventListener('change',event=>{
+  if(event.target.id!=='dexMewSkill')return;
+  mewSkill=event.target.value;
+  $('dexMewRate').textContent=mewSkills[mewSkill].toFixed(2)+'%';
  });
  $('dexSearch').addEventListener('input',render);
  for(const id of ['dexSpecialty','dexField'])$(id).addEventListener('change',render);
