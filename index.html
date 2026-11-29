@@ -197,15 +197,24 @@ main > [role="tablist"] { margin: 0 0 18px; }
 .dex-stats div{background:#f6f8f3;padding:5px;border-radius:5px}
 .dex-stats dt{color:var(--muted)}
 .dex-stats dd{font-weight:700;margin:0}
-.dex-food-row{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
-.dex-food-row img{vertical-align:middle}
 @media(max-width:550px){.dex-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.dex-entry{grid-template-columns:36px minmax(0,1fr);gap:4px}.dex-entry img{width:36px;height:36px}}
 
 .dex-selection{margin-block:10px;border:1px solid var(--line);border-radius:9px;scroll-margin-top:10px}
 .dex-selection>.dex-entry{width:100%;grid-template-columns:48px minmax(0,1fr) auto;border:0;border-radius:8px 8px 0 0}
 .dex-close-label{padding:3px 6px;color:var(--teal);font-size:12px}
-.dex-berry,.dex-food-row span{display:inline-flex;align-items:center;gap:4px}
-.food-icon,.dex-detail .produce-icon{object-fit:contain;flex-shrink:0}
+.dex-berry,.dex-food-amount{display:inline-flex;align-items:center;gap:4px}
+.food-icon,#dexPanel .produce-icon{object-fit:contain;flex-shrink:0}
+
+.dex-food-filter{grid-column:1/-1;border:1px solid var(--line);border-radius:8px;padding:6px 9px}
+.dex-food-filter summary{cursor:pointer;font-weight:700}
+#dexFoodSelection{display:inline-flex;align-items:center;vertical-align:middle;margin-left:4px;color:var(--muted);font-weight:400}
+#dexFood{display:flex;flex-wrap:wrap;gap:4px;padding-top:6px}
+#dexFood button{min-width:36px;min-height:36px;display:grid;place-items:center;padding:3px 5px;border:1px solid var(--line);border-radius:6px;background:white;color:var(--ink)}
+#dexFood button[aria-pressed=true]{background:#e9f3eb;border-color:var(--teal);box-shadow:inset 0 0 0 1px var(--teal)}
+.dex-food-table{width:100%;max-width:520px;white-space:normal;table-layout:fixed;border:1px solid var(--line)}
+.dex-food-table th,.dex-food-table td{text-align:center;padding:4px;vertical-align:top;position:static}
+.dex-food-table th:first-child{width:44px;padding:4px}
+.dex-food-amount{justify-content:center;min-height:26px;white-space:nowrap;margin:1px 2px}
 
 .party-heading { margin-bottom: 14px; }
 .party-layout { display: grid; grid-template-columns: minmax(0, 390px) minmax(0, 1fr); gap: 14px; align-items: start; }
@@ -338,7 +347,7 @@ main > [role="tablist"] { margin: 0 0 18px; }
    <div><label for="dexSearch">ポケモン名・図鑑番号</label><input id="dexSearch" type="search" placeholder="例：りざ、ﾋﾟｶ、0006"></div>
    <div><label for="dexSpecialty">得意分野</label><select id="dexSpecialty"><option value="">すべて</option><option value="berry">きのみ</option><option value="ingredient">食材</option><option value="skill">スキル</option></select></div>
    <div><label for="dexField">出現フィールド</label><select id="dexField"><option value="">すべて（図鑑番号順）</option></select></div>
-   <div><label for="dexFood">拾う食材</label><select id="dexFood"><option value="">すべての食材</option></select></div>
+   <details class="dex-food-filter"><summary>拾う食材 <span id="dexFoodSelection">すべて</span></summary><div id="dexFood" role="group" aria-label="拾う食材で絞り込む"><button type="button" data-food-id="" aria-pressed="true">すべて</button></div></details>
   </div>
   <div id="dexSelection" class="dex-selection" hidden><button id="dexClose" class="dex-entry" type="button" aria-expanded="true" aria-controls="dexDetail"></button><div id="dexDetail" class="dex-detail"></div></div>
   <p id="dexCount" class="help" role="status"></p>
@@ -1789,16 +1798,17 @@ const COTTONEE_ICON="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAYAA
   darkrai:'ニュームーンデーの特別ピックアップ（開催フィールド）'
  };
  const index=new Map(DEX_DATA.map(p=>[p.id,p]));
- const fieldSelect=$('dexField'),foodSelect=$('dexFood');
+ const fieldSelect=$('dexField');
  for(const field of FIELD_DATA.fields)fieldSelect.add(new Option(field.name,field.id));
- for(const [id,food] of Object.entries(SleepLab.foods))foodSelect.add(new Option(food.name,id));
- let selectedId=null;
+ let selectedId=null,foodId='';
  const normalize=SleepLab.normalizeSearch;
  const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const nameFor=p=>alias[p.id]||p.name.split('（')[0];
  const iconFor=p=>SleepLab.species[p.id]?.image||FIELD_DATA.images[p.name]?.icon||FIELD_DATA.images[nameFor(p)]?.icon||(p.id==='cottonee'?COTTONEE_ICON:'');
  const number=p=>String(p.number).padStart(4,'0');
  const produceIcon=(item,size)=>'<img class="produce-icon" src="'+item.icon+'" width="'+size+'" height="'+size+'" alt="'+escape(item.name)+'" title="'+escape(item.name)+'" loading="lazy">';
+ $('dexFood').insertAdjacentHTML('beforeend',Object.entries(SleepLab.foods).map(([id,food])=>
+  '<button type="button" data-food-id="'+id+'" aria-pressed="false">'+produceIcon(food,26)+'</button>').join(''));
  const artwork=p=>'<img src="'+iconFor(p)+'" width="48" height="48" alt="" loading="lazy">';
  function places(p){
   return FIELD_DATA.fields.flatMap(field=>{
@@ -1818,15 +1828,18 @@ const COTTONEE_ICON="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAYAA
    return '<li><b>'+escape(from.name)+' → '+escape(to.name)+'</b><br>'+escape(conditions).replace(/レベル(\d+)/g,'Lv.$1')+'</li>';
   }).join('')||'<li>収録データに進化なし</li>';
  }
+ function foodTable(p){
+  const foodCell=f=>'<span class="dex-food-amount">'+produceIcon(SleepLab.foods[f.id],24)+' ×'+f.count+'</span>';
+  const abc=p.slots.every((slot,i)=>slot.length<=i+1&&slot.every((f,j)=>f.id===p.slots[2][j]?.id));
+  const rows=abc?Array.from({length:3},(_,i)=>['ABC'[i],p.slots.map(slot=>slot[i]?[slot[i]]:[])]):[['候補',p.slots]];
+  return '<table class="dex-food-table" aria-label="レベル別の食材構成"><thead><tr><th scope="col">枠</th><th scope="col">Lv.1</th><th scope="col">Lv.30</th><th scope="col">Lv.60</th></tr></thead><tbody>'+
+   rows.map(([label,slots])=>'<tr><th scope="row">'+label+'</th>'+slots.map(slot=>'<td>'+(slot.map(foodCell).join('')||'—')+'</td>').join('')+'</tr>').join('')+'</tbody></table>'+
+   (abc?'':'<p class="help">各レベルに複数の食材候補があります。</p>');
+ }
  function details(p){
-  const foodRows=p.slots.map((slot,i)=>
-   '<div class="dex-food-row"><b>Lv.'+[1,30,60][i]+'</b>'+slot.map(f=>{
-    const food=SleepLab.foods[f.id];
-    return '<span>'+produceIcon(food,24)+' ×'+f.count+'</span>';
-   }).join('')+'</div>').join('');
   const time=(p.time>=3600?Math.floor(p.time/3600)+'時間':'')+Math.floor(p.time%3600/60)+'分'+(p.time%60?p.time%60+'秒':'');
   const fields=locations.get(p.id);
-  return '<dl class="dex-stats"><div><dt>おてつだい時間</dt><dd>'+time+'</dd></div><div><dt>最大所持数</dt><dd>'+p.capacity+'個</dd></div><div><dt>食材確率</dt><dd>'+p.ing+'%</dd></div><div><dt>スキル確率</dt><dd>'+p.skill+'%</dd></div></dl><p><b>メインスキル</b> '+escape(p.skillName)+'</p><div class="dex-berry"><b>きのみ</b>'+produceIcon(DEX_BERRIES[p.berry],28)+'</div><h4>食材構成</h4>'+foodRows+
+  return '<dl class="dex-stats"><div><dt>おてつだい時間</dt><dd>'+time+'</dd></div><div><dt>最大所持数</dt><dd>'+p.capacity+'個</dd></div><div><dt>食材確率</dt><dd>'+p.ing+'%</dd></div><div><dt>スキル確率</dt><dd>'+p.skill+'%</dd></div></dl><p><b>メインスキル</b> '+escape(p.skillName)+'</p><div class="dex-berry"><b>きのみ</b>'+produceIcon(DEX_BERRIES[p.berry],28)+escape(DEX_BERRIES[p.berry].name)+'</div><h4>食材構成</h4>'+foodTable(p)+
    '<h4>進化条件</h4><ul>'+evolution(p)+'</ul><h4>出現フィールド・最低カビゴン評価（エナジー）</h4><ul>'+ (fields.length?fields.map(({field,rank})=>'<li>'+escape(field.name)+' · '+escape(rank.rank)+'（'+integer(rank.energy)+'）</li>').join(''):'<li>'+escape(extraFieldNames[p.id]||'通常フィールドの出現データなし')+'</li>')+'</ul>';
  }
  function cardLabel(p){
@@ -1848,7 +1861,7 @@ const COTTONEE_ICON="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAYAA
  }
  function render(){
   const key=normalize($('dexSearch').value).replace(/^no\.?/,'');
-  const specialty=$('dexSpecialty').value,fieldId=fieldSelect.value,foodId=foodSelect.value;
+  const specialty=$('dexSpecialty').value,fieldId=fieldSelect.value;
   const rankAt=p=>locations.get(p.id).find(entry=>entry.field.id===fieldId)?.rank;
   const entries=DEX_DATA.filter(p=>(!specialty||p.specialty===specialty||p.specialty==='all')&&
    (!fieldId||rankAt(p))&&(!foodId||p.slots.some(slot=>slot.some(f=>f.id===foodId)))&&
@@ -1870,7 +1883,15 @@ const COTTONEE_ICON="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAYAA
   tile?.focus({preventScroll:true});
  });
  $('dexSearch').addEventListener('input',render);
- for(const id of ['dexSpecialty','dexField','dexFood'])$(id).addEventListener('change',render);
+ for(const id of ['dexSpecialty','dexField'])$(id).addEventListener('change',render);
+ $('dexFood').addEventListener('click',event=>{
+  const button=event.target.closest('[data-food-id]');
+  if(!button)return;
+  foodId=foodId===button.dataset.foodId?'':button.dataset.foodId;
+  for(const option of $('dexFood').children)option.setAttribute('aria-pressed',String(option.dataset.foodId===foodId));
+  $('dexFoodSelection').innerHTML=foodId?produceIcon(SleepLab.foods[foodId],22):'すべて';
+  render();
+ });
  $('dexTab').addEventListener('click',()=>{if(!$('dexGrid').hasChildNodes())render();});
  $('dexTab').addEventListener('focus',()=>{if(!$('dexGrid').hasChildNodes())render();});
 })();
