@@ -417,7 +417,7 @@ main > [role="tablist"] { margin: 0 0 18px; }
    <label class="check"><input id="partyExampleAAA" type="checkbox">AAAのみ（Lv.30はAA）</label>
   </div>
   <button id="partyExampleRun" class="button" type="button">編成例を計算</button>
-  <p class="help">上で選んだ期間・回収頻度で試算します。性格補正なし・食材確率アップMのみ・げんき80%での通常収集を使用し、同じ図鑑番号は1匹までで、同じ顔ぶれの編成は1通りにまとめます。ミュウは初期食材（エッグ・ハーブ、3枠目未解放）で計算します。最大10通りを表示します。作れる食数が多い順で、同じ食数なら調理後に余る全食材の基礎エナジーが高い順です。1食未満は各食材の充足率（各100%を上限）の平均順です。</p>
+  <p class="help">上で選んだ期間を使い、4時間に1回回収する前提で試算します。ポケモンごとの最大所持数を反映します。性格補正なし・食材確率アップMのみ・げんき80%での通常収集を使用し、同じ図鑑番号は1匹までで、同じ顔ぶれの編成は1通りにまとめます。ミュウは初期食材（エッグ・ハーブ、3枠目未解放）で計算します。最大10通りを表示します。作れる食数が多い順で、同じ食数なら調理後に余る全食材の基礎エナジーが高い順です。1食未満は各食材の充足率（各100%を上限）の平均順です。</p>
   <p id="partyExampleStatus" class="help" role="status"></p>
   <div id="partyExampleResult"></div>
  </section>
@@ -2438,11 +2438,11 @@ const PartyExamples=(()=>{
  $('partyExampleRun').addEventListener('click',()=>{
   const recipe=RECIPE_DATA.recipes.find(entry=>entry.id===recipePicker.value);
   const level=Number($('partyExampleLevel').value),count=Number($('partyExampleCount').value);
-  const days=Number($('partyDays').value),hours=Number($('partyHours').value);
-  const examples=PartyExamples.recommend(recipe,{level,count,days,hours,ingredientOnly:$('partyExampleIngredient').checked,aaaOnly:$('partyExampleAAA').checked});
+  const days=Number($('partyDays').value);
+  const examples=PartyExamples.recommend(recipe,{level,count,days,hours:4,ingredientOnly:$('partyExampleIngredient').checked,aaaOnly:$('partyExampleAAA').checked});
   output.replaceChildren();
   if(!examples.length){status.textContent='指定の人数で候補が見つかりませんでした。';return;}
-  status.textContent=count+'匹 / Lv.'+level+' / '+days+'日間 · '+examples.length+'通り';
+  status.textContent=count+'匹 / Lv.'+level+' / '+days+'日間 / 4時間ごとに回収 · '+examples.length+'通り';
   const dish=document.createElement('div');dish.className='recipe-card-top';
   const picture=document.createElement('img');picture.src=recipe.image;picture.alt='';picture.className='dish-picture';
   const dishName=document.createElement('strong');dishName.textContent=recipe.name;
@@ -2473,7 +2473,7 @@ const PartyExamples=(()=>{
    group.append(members,title,totals);output.append(group);
   });
  });
- for(const id of ['partyExampleCategory','partyExampleAAA','partyExampleRecipe','partyExampleLevel','partyExampleCount','partyExampleIngredient','partyDays','partyHours']){
+ for(const id of ['partyExampleCategory','partyExampleAAA','partyExampleRecipe','partyExampleLevel','partyExampleCount','partyExampleIngredient','partyDays']){
   $(id).addEventListener('change',()=>{status.textContent='';output.replaceChildren();});
  }
 })();
