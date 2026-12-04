@@ -413,7 +413,7 @@ main > [role="tablist"] { margin: 0 0 18px; }
    <label class="check"><input id="partyExampleAAA" type="checkbox">AAAのみ（Lv.30はAA）</label>
   </div>
   <button id="partyExampleRun" class="button" type="button">編成例を計算</button>
-  <p class="help">上で選んだ期間・回収頻度で試算します。性格・サブスキル補正なし、げんき80%での通常収集を使用し、同じ図鑑番号は1匹まで。最大10通りを表示します。1食以上は食数期待値、1食未満は各食材の充足率（各100%を上限）の平均順です。</p>
+  <p class="help">上で選んだ期間・回収頻度で試算します。性格・サブスキル補正なし、げんき80%での通常収集を使用し、同じ図鑑番号は1匹まで。最大10通りを表示します。作れる食数が多い順で、同じ食数なら調理後に余る全食材の基礎エナジーが高い順です。1食未満は各食材の充足率（各100%を上限）の平均順です。</p>
   <p id="partyExampleStatus" class="help" role="status"></p>
   <div id="partyExampleResult"></div>
  </section>
@@ -2367,11 +2367,14 @@ const PartyExamples=(()=>{
 
  function recommend(recipe,{count,level,hours,days,ingredientOnly,aaaOnly=false}){
   const needs=Object.entries(recipe.ingredients);
+  const recipeEnergy=needs.reduce((sum,[id,count])=>sum+SleepLab.foods[id].value*count,0);
   const pool=candidates(level,hours,ingredientOnly).filter(member=>!aaaOnly||member.foods.every(food=>food.id===member.foods[0].id)).map((member,index)=>({
-   member,index,number:member.species.dex,amounts:needs.map(([id])=>member.result[id]*days)
+   member,index,number:member.species.dex,
+   energy:Object.entries(SleepLab.foods).reduce((sum,[id,food])=>sum+member.result[id]*days*food.value,0),
+   amounts:needs.map(([id])=>member.result[id]*days)
   }));
-  const compare=(a,b)=>b.score-a.score||b.minimum-a.minimum;
-  let beam=[{members:[],amounts:needs.map(()=>0),score:0,minimum:0}];
+  const compare=(a,b)=>b.meals-a.meals||(a.meals?b.surplus-a.surplus:b.score-a.score)||b.minimum-a.minimum;
+  let beam=[{members:[],amounts:needs.map(()=>0),score:0,minimum:0,energy:0,meals:0,surplus:0}];
   for(let depth=0;depth<count;depth++){
    const next=new Map();
    for(const team of beam)for(const candidate of pool){
@@ -2384,14 +2387,16 @@ const PartyExamples=(()=>{
     const minimum=Math.min(...ratios);
     // Cover every required ingredient first, then increase the limiting ingredient.
     const coverage=ratios.reduce((sum,ratio)=>sum+Math.min(1,ratio),0)/needs.length;
-    next.set(key,{members,amounts,minimum,score:minimum>=1?1+minimum:coverage});
+    const meals=Math.floor(minimum+1e-9);
+    const energy=team.energy+candidate.energy;
+    next.set(key,{members,amounts,minimum,score:coverage,meals,energy,surplus:Math.max(0,energy-meals*recipeEnergy)});
    }
    beam=[...next.values()].sort(compare).slice(0,24);
    if(!beam.length)return [];
   }
   return beam.slice(0,10).map(team=>{
    const totals=Object.fromEntries(needs.map(([id],i)=>[id,team.amounts[i]]));
-   return {members:team.members.map(entry=>entry.member),totals,meals:PartyPlanner.meals(recipe,totals),score:team.score};
+   return {members:team.members.map(entry=>entry.member),totals,meals:team.meals,score:team.score,surplus:team.surplus};
   });
  }
  return {recommend};
@@ -2438,7 +2443,7 @@ const PartyExamples=(()=>{
    const group=document.createElement('details');
    group.open=i===0;
    const heading=document.createElement('summary');
-   const estimate=example.meals?example.meals+'食分（食数期待値 '+fmt(example.score-1)+'）':'1食未満（必要食材の充足率 '+fmt(example.score*100)+'%）';
+   const estimate=example.meals?example.meals+'食分（余り '+integer(Math.round(example.surplus))+' エナジー）':'1食未満（必要食材の充足率 '+fmt(example.score*100)+'%）';
    heading.textContent=(i+1)+'位 · '+estimate;
    group.append(heading);
    const members=document.createElement('ul');members.className='party-example-members';
