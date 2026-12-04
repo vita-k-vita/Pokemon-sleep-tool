@@ -417,7 +417,7 @@ main > [role="tablist"] { margin: 0 0 18px; }
    <label class="check"><input id="partyExampleAAA" type="checkbox">AAAのみ（Lv.30はAA）</label>
   </div>
   <button id="partyExampleRun" class="button" type="button">編成例を計算</button>
-  <p class="help">上で選んだ期間・回収頻度で試算します。性格・サブスキル補正なし、げんき80%での通常収集を使用し、同じ図鑑番号は1匹までで、同じ顔ぶれの編成は1通りにまとめます。ミュウは初期食材（エッグ・ハーブ、3枠目未解放）で計算します。最大10通りを表示します。作れる食数が多い順で、同じ食数なら調理後に余る全食材の基礎エナジーが高い順です。1食未満は各食材の充足率（各100%を上限）の平均順です。</p>
+  <p class="help">上で選んだ期間・回収頻度で試算します。性格補正なし・食材確率アップMのみ・げんき80%での通常収集を使用し、同じ図鑑番号は1匹までで、同じ顔ぶれの編成は1通りにまとめます。ミュウは初期食材（エッグ・ハーブ、3枠目未解放）で計算します。最大10通りを表示します。作れる食数が多い順で、同じ食数なら調理後に余る全食材の基礎エナジーが高い順です。1食未満は各食材の充足率（各100%を上限）の平均順です。</p>
   <p id="partyExampleStatus" class="help" role="status"></p>
   <div id="partyExampleResult"></div>
  </section>
@@ -2345,6 +2345,7 @@ const PartyPlanner = (() => {
 
 const PartyExamples=(()=>{
  const cache=new Map();
+ const ingredientFinderM=SleepLab.subs.findIndex(sub=>sub.name==='食材確率アップM');
 
  function candidates(level,hours,ingredientOnly){
   const key=level+'|'+hours;
@@ -2359,7 +2360,7 @@ const PartyExamples=(()=>{
       ...SleepLab.defaults,pokemon,level,collectionHours:hours,mainLevel:1,foodSlotLimit:foods.length,
       baseTime:p.time,baseIng:p.ing,baseSkill:p.skill,
       food1:foods[0].id,food2:foods[1].id,food3:foods[2]?.id??p.defaultFood3
-     },0,[]);
+     },0,[ingredientFinderM]);
      const letters=[...new Set(p.slots.flat().map(food=>food.id))];
      const layout=letters.length<=3?foods.map(food=>'ABC'[letters.indexOf(food.id)]).join(''):'';
      entries.push({pokemon,species:p,foods,layout,result});
