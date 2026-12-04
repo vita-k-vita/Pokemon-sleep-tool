@@ -413,7 +413,7 @@ main > [role="tablist"] { margin: 0 0 18px; }
    <label class="check"><input id="partyExampleAAA" type="checkbox">AAAのみ（Lv.30はAA）</label>
   </div>
   <button id="partyExampleRun" class="button" type="button">編成例を計算</button>
-  <p class="help">上で選んだ期間・回収頻度で試算します。性格・サブスキル補正なし、げんき80%での通常収集を使用し、同じ図鑑番号は1匹まで。最大10通りを表示します。作れる食数が多い順で、同じ食数なら調理後に余る全食材の基礎エナジーが高い順です。1食未満は各食材の充足率（各100%を上限）の平均順です。</p>
+  <p class="help">上で選んだ期間・回収頻度で試算します。性格・サブスキル補正なし、げんき80%での通常収集を使用し、同じ図鑑番号は1匹までで、同じ顔ぶれの編成は1通りにまとめます。ミュウは初期食材（エッグ・ハーブ、3枠目未解放）で計算します。最大10通りを表示します。作れる食数が多い順で、同じ食数なら調理後に余る全食材の基礎エナジーが高い順です。1食未満は各食材の充足率（各100%を上限）の平均順です。</p>
   <p id="partyExampleStatus" class="help" role="status"></p>
   <div id="partyExampleResult"></div>
  </section>
@@ -455,7 +455,7 @@ const SleepLab = (() => {
  const countFoodSlots=level=>level>=60?3:level>=30?2:1;
  function combinations(n,k,start=0,prefix=[],out=[]){if(!k){out.push(prefix);return out;}for(let i=start;i<=n-k;i++)combinations(n,k-1,i+1,[...prefix,i],out);return out;}
  const combos=Array.from({length:5},(_,count)=>combinations(subs.length,count));
- function foodSlots(c){const p=species[c.pokemon];return [p.slots[0].find(f=>f.id===(c.food1||p.defaultFood1)),p.slots[1].find(f=>f.id===c.food2),p.slots[2].find(f=>f.id===c.food3)].slice(0,countFoodSlots(c.level));}
+ function foodSlots(c){const p=species[c.pokemon];return [p.slots[0].find(f=>f.id===(c.food1||p.defaultFood1)),p.slots[1].find(f=>f.id===c.food2),p.slots[2].find(f=>f.id===c.food3)].slice(0,Math.min(countFoodSlots(c.level),c.foodSlotLimit??3));}
  const helpOutcomes=(ing,counts,berryCount)=>[[berryCount,1-ing],...counts.map(count=>[count,ing/counts.length])];
  function inventoryFillSeconds(baseSeconds,ing,counts,berryCount,capacity){
   const outcomes=helpOutcomes(ing,counts,berryCount);
@@ -2347,11 +2347,12 @@ const PartyExamples=(()=>{
   if(!cache.has(key)){
    const entries=[];
    for(const [pokemon,p] of Object.entries(SleepLab.species)){
-    const slots=p.slots.slice(0,SleepLab.countFoodSlots(level));
+    const slots=pokemon==='mew'?[[p.slots[0].find(food=>food.id==='egg')],[p.slots[1].find(food=>food.id==='herb')]]:
+     p.slots.slice(0,SleepLab.countFoodSlots(level));
     const layouts=slots.reduce((rows,slot)=>rows.flatMap(row=>slot.map(food=>[...row,food])),[[]]);
     for(const foods of layouts){
      const result=SleepLab.calculate({
-      ...SleepLab.defaults,pokemon,level,collectionHours:hours,mainLevel:1,
+      ...SleepLab.defaults,pokemon,level,collectionHours:hours,mainLevel:1,foodSlotLimit:foods.length,
       baseTime:p.time,baseIng:p.ing,baseSkill:p.skill,
       food1:foods[0].id,food2:foods[1].id,food3:foods[2]?.id??p.defaultFood3
      },0,[]);
@@ -2380,8 +2381,9 @@ const PartyExamples=(()=>{
    for(const team of beam)for(const candidate of pool){
     if(team.members.some(entry=>entry.number===candidate.number))continue;
     const members=[...team.members,candidate];
-    const key=members.map(entry=>entry.index).sort((a,b)=>a-b).join(',');
-    if(next.has(key))continue;
+    const final=depth===count-1;
+    const key=members.map(entry=>final?entry.number:entry.index).sort((a,b)=>a-b).join(',');
+    if(!final&&next.has(key))continue;
     const amounts=team.amounts.map((amount,i)=>amount+candidate.amounts[i]);
     const ratios=amounts.map((amount,i)=>amount/needs[i][1]);
     const minimum=Math.min(...ratios);
@@ -2389,7 +2391,8 @@ const PartyExamples=(()=>{
     const coverage=ratios.reduce((sum,ratio)=>sum+Math.min(1,ratio),0)/needs.length;
     const meals=Math.floor(minimum+1e-9);
     const energy=team.energy+candidate.energy;
-    next.set(key,{members,amounts,minimum,score:coverage,meals,energy,surplus:Math.max(0,energy-meals*recipeEnergy)});
+    const result={members,amounts,minimum,score:coverage,meals,energy,surplus:Math.max(0,energy-meals*recipeEnergy)};
+    if(!next.has(key)||compare(result,next.get(key))<0)next.set(key,result);
    }
    beam=[...next.values()].sort(compare).slice(0,24);
    if(!beam.length)return [];
