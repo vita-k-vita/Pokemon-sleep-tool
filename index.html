@@ -411,7 +411,7 @@ main > [role="tablist"] { margin: 0 0 18px; }
    <label class="check"><input id="partyExampleIngredient" type="checkbox">食材とくいのみ</label>
   </div>
   <button id="partyExampleRun" class="button" type="button">編成例を計算</button>
-  <p class="help">上で選んだ期間・回収頻度で試算します。性格・サブスキル補正なし、げんき80%での通常収集を使用し、同じ図鑑番号は1匹まで。探索で見つかった編成例を表示します。</p>
+  <p class="help">上で選んだ期間・回収頻度で試算します。性格・サブスキル補正なし、げんき80%での通常収集を使用し、同じ図鑑番号は1匹まで。最大10通りを表示します。1食以上は食数期待値、1食未満は各食材の充足率（各100%を上限）の平均順です。</p>
   <p id="partyExampleStatus" class="help" role="status"></p>
   <div id="partyExampleResult"></div>
  </section>
@@ -2385,11 +2385,12 @@ const PartyExamples=(()=>{
     next.set(key,{members,amounts,minimum,score:minimum>=1?1+minimum:coverage});
    }
    beam=[...next.values()].sort(compare).slice(0,24);
-   if(!beam.length)return null;
+   if(!beam.length)return [];
   }
-  const best=beam[0];
-  const totals=Object.fromEntries(needs.map(([id],i)=>[id,best.amounts[i]]));
-  return {members:best.members.map(entry=>entry.member),totals,meals:PartyPlanner.meals(recipe,totals)};
+  return beam.slice(0,10).map(team=>{
+   const totals=Object.fromEntries(needs.map(([id],i)=>[id,team.amounts[i]]));
+   return {members:team.members.map(entry=>entry.member),totals,meals:PartyPlanner.meals(recipe,totals),score:team.score};
+  });
  }
  return {recommend};
 })();
@@ -2414,28 +2415,40 @@ const PartyExamples=(()=>{
   const recipe=RECIPE_DATA.recipes.find(entry=>entry.id===recipePicker.value);
   const level=Number($('partyExampleLevel').value),count=Number($('partyExampleCount').value);
   const days=Number($('partyDays').value),hours=Number($('partyHours').value);
-  const example=PartyExamples.recommend(recipe,{level,count,days,hours,ingredientOnly:$('partyExampleIngredient').checked});
+  const examples=PartyExamples.recommend(recipe,{level,count,days,hours,ingredientOnly:$('partyExampleIngredient').checked});
   output.replaceChildren();
-  if(!example){status.textContent='指定の人数で候補が見つかりませんでした。';return;}
-  status.textContent=recipe.name+' · '+count+'匹 / Lv.'+level+' / '+days+'日間 · '+(example.meals?example.meals+'食分の目安':'この編成例では1食分に不足');
-  const members=document.createElement('ul');members.className='party-example-members';
-  for(const member of example.members){
-   const row=document.createElement('li'),image=document.createElement('img'),name=document.createElement('strong');
-   image.src=member.species.image;image.alt='';image.width=36;image.height=36;
-   name.textContent=member.species.name+(member.layout?'（'+member.layout+'）':'');
-   const foods=document.createElement('div');foods.className='party-example-foods';
-   for(const food of member.foods)foods.append(ingredient(food.id,food.count));
-   row.append(image,name,foods);members.append(row);
-  }
-  const totals=document.createElement('div');totals.className='party-example-foods';
-  for(const [id,needed] of Object.entries(recipe.ingredients)){
-   const available=example.totals[id];
-   const item=ingredient(id,fmt(available)+' / '+needed);
-   if(available<needed)item.classList.add('party-example-short');
-   totals.append(item);
-  }
-  const title=document.createElement('h4');title.textContent='期待取得数 / 1食の必要数';
-  output.append(members,title,totals);
+  if(!examples.length){status.textContent='指定の人数で候補が見つかりませんでした。';return;}
+  status.textContent=count+'匹 / Lv.'+level+' / '+days+'日間 · '+examples.length+'通り';
+  const dish=document.createElement('div');dish.className='recipe-card-top';
+  const picture=document.createElement('img');picture.src=recipe.image;picture.alt='';picture.className='dish-picture';
+  const dishName=document.createElement('strong');dishName.textContent=recipe.name;
+  dish.append(picture,dishName);output.append(dish);
+  examples.forEach((example,i)=>{
+   const group=document.createElement('details');
+   group.open=i===0;
+   const heading=document.createElement('summary');
+   const estimate=example.meals?example.meals+'食分（食数期待値 '+fmt(example.score-1)+'）':'1食未満（必要食材の充足率 '+fmt(example.score*100)+'%）';
+   heading.textContent=(i+1)+'位 · '+estimate;
+   group.append(heading);
+   const members=document.createElement('ul');members.className='party-example-members';
+   for(const member of example.members){
+    const row=document.createElement('li'),image=document.createElement('img'),name=document.createElement('strong');
+    image.src=member.species.image;image.alt='';image.width=36;image.height=36;
+    name.textContent=member.species.name+(member.layout?'（'+member.layout+'）':'');
+    const foods=document.createElement('div');foods.className='party-example-foods';
+    for(const food of member.foods)foods.append(ingredient(food.id,food.count));
+    row.append(image,name,foods);members.append(row);
+   }
+   const totals=document.createElement('div');totals.className='party-example-foods';
+   for(const [id,needed] of Object.entries(recipe.ingredients)){
+    const available=example.totals[id];
+    const item=ingredient(id,fmt(available)+' / '+needed);
+    if(available<needed)item.classList.add('party-example-short');
+    totals.append(item);
+   }
+   const title=document.createElement('h4');title.textContent='期待取得数 / 1食の必要数';
+   group.append(members,title,totals);output.append(group);
+  });
  });
  for(const id of ['partyExampleRecipe','partyExampleLevel','partyExampleCount','partyExampleIngredient','partyDays','partyHours']){
   $(id).addEventListener('change',()=>{status.textContent='';output.replaceChildren();});
