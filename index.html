@@ -256,14 +256,18 @@ main > [role="tablist"] { margin: 0 0 18px; }
 .party-examples{margin-top:14px}
 .party-example-filters{display:grid;grid-template-columns:minmax(0,2fr) repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
 .party-example-filters>.check{grid-column:1/-1}
-.party-example-members{padding:0;margin:8px 0;list-style:none}
-.party-example-members li{display:grid;grid-template-columns:36px minmax(0,1fr);align-items:center;gap:2px 8px;padding:5px 0;border-bottom:1px solid var(--line)}
+.party-example-members{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;padding:0;margin:6px 0;list-style:none}
+.party-example-members li{display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 2px;min-width:0;background:#f6f8f3;border-radius:6px;text-align:center}
 .party-example-members img{object-fit:contain}
-.party-example-members .party-example-foods{grid-column:2}
+.party-example-members .party-example-foods{justify-content:center;gap:2px 5px}.party-example-members strong{font-size:11px;line-height:1.2;overflow-wrap:anywhere}.party-example-members .party-example-foods img{width:15px;height:15px}.party-example-members .party-example-foods span{font-size:10px;white-space:nowrap}
 .party-example-foods{display:flex;gap:4px 10px;flex-wrap:wrap}
 .party-example-foods span{display:inline-flex;align-items:center;gap:2px}
 .party-example-short{color:#9a422f}
 @media(max-width:550px){.party-example-filters{grid-template-columns:1fr 1fr}.party-example-filters>div:first-child{grid-column:1/-1}}
+
+.party-example-team{padding:8px 0;border-bottom:1px solid var(--line)}
+.party-example-team h4{margin:3px 0;font-size:12px}
+.party-example-team h4:first-child{font-size:14px}
 
 </style>
 </head>
@@ -2443,9 +2447,8 @@ const PartyExamples=(()=>{
   const dishName=document.createElement('strong');dishName.textContent=recipe.name;
   dish.append(picture,dishName);output.append(dish);
   examples.forEach((example,i)=>{
-   const group=document.createElement('details');
-   group.open=i===0;
-   const heading=document.createElement('summary');
+   const group=document.createElement('section');group.className='party-example-team';
+   const heading=document.createElement('h4');
    const estimate=example.meals?example.meals+'食分（余り '+integer(Math.round(example.surplus))+' エナジー）':'1食未満（必要食材の充足率 '+fmt(example.score*100)+'%）';
    heading.textContent=(i+1)+'位 · '+estimate;
    group.append(heading);
