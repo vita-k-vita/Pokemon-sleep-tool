@@ -279,6 +279,13 @@ main > [role="tablist"] { margin: 0 0 18px; }
 .party-level-control label{margin:0}
 .party-level-control select{font-size:12px}
 
+.party-member-controls>div>label{margin:0}
+@media(max-width:740px){
+ .party-member-controls .compact-select-control{display:grid;width:100%;grid-template-columns:minmax(0,1fr)}
+ .compact-select-heading strong{min-width:0;overflow-wrap:anywhere}
+ .compact-select-heading button{flex-shrink:0}
+}
+
 </style>
 </head>
 <body>
@@ -2110,7 +2117,7 @@ const PartyPlanner = (() => {
  function renderFoods(index) {
   const member = members[index];
   const preset=editor.children[index].querySelector('.party-level-preset');
-  preset.value=[1,25,30,50,60,70].includes(member.level)?member.level:'';
+  preset.value=[25,30,60].includes(member.level)?member.level:'';
   const host = editor.children[index].querySelector('.party-slots');
   const species = SleepLab.species[member.pokemon];
   host.replaceChildren();
@@ -2236,7 +2243,7 @@ const PartyPlanner = (() => {
  members.forEach((member, index) => {
   const card = document.createElement('section');
   card.className = 'party-member';
-  card.innerHTML = '<div class="party-member-controls"><label>メンバー' + (index + 1) + '<select></select></label><div class="party-level-control"><label>レベル<input type="number" min="1" max="70" step="1" inputmode="numeric"></label><select class="party-level-preset" aria-label="レベルの候補"><option value="">候補</option><option value="1">Lv.1</option><option value="25">Lv.25</option><option value="30">Lv.30</option><option value="50">Lv.50</option><option value="60">Lv.60</option><option value="70">Lv.70</option></select></div></div><p class="help party-member-note" hidden></p><div class="party-slots"></div>';
+  card.innerHTML = '<div class="party-member-controls"><div><label for="partyMemberSpecies' + index + '">メンバー' + (index + 1) + '</label><select id="partyMemberSpecies' + index + '"></select></div><div class="party-level-control"><label>レベル<input type="number" min="1" max="70" step="1" inputmode="numeric"></label><select class="party-level-preset" aria-label="レベルの候補"><option value="">候補</option><option value="25">Lv.25</option><option value="30">Lv.30</option><option value="60">Lv.60</option></select></div></div><p class="help party-member-note" hidden></p><div class="party-slots"></div>';
   const select = card.querySelector('select');
   const level = card.querySelector('input');
   select.add(new Option('ポケモンを選択', ''));
@@ -2620,10 +2627,16 @@ async function identifyPortrait(canvas,lines){
  const list=document.createElement('div');
  dialog.append(list);document.body.append(dialog);
  let anchor;
+ function labelFor(select){
+  if(select.getAttribute('aria-label'))return select.getAttribute('aria-label');
+  const label=select.labels?.[0]?.cloneNode(true);
+  label?.querySelectorAll('select,button,input').forEach(control=>control.remove());
+  return label?.textContent.trim()||'選択肢';
+ }
  function open(select){
   if(select.disabled||select.multiple||dialog.open)return;
   anchor=select.nextElementSibling;
-  const label=select.labels?.[0]?.textContent||select.getAttribute('aria-label')||'選択肢';
+  const label=labelFor(select);
   dialog.setAttribute('aria-label',label);
   const title=document.createElement('strong');title.textContent=label;
   const close=document.createElement('button');close.type='button';close.textContent='閉じる';
@@ -2655,7 +2668,7 @@ async function identifyPortrait(canvas,lines){
   const trigger=document.createElement('button');
   trigger.type='button';trigger.className='compact-select-trigger';
   trigger.setAttribute('aria-haspopup','dialog');
-  const label=select.labels?.[0]?.textContent||select.getAttribute('aria-label')||'選択肢';
+  const label=labelFor(select);
   trigger.setAttribute('aria-label',label);
   trigger.addEventListener('click',()=>open(select));
   select.before(wrapper);wrapper.append(select,trigger);
