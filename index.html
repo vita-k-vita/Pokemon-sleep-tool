@@ -272,6 +272,13 @@ main > [role="tablist"] { margin: 0 0 18px; }
 .party-fixed{margin:8px 0;padding:5px 8px;border:1px solid var(--line);border-radius:8px}
 #partyExampleFixed{display:flex;flex-wrap:wrap;gap:5px 12px}
 
+.party-layout>.party-examples{margin-top:0}
+#partyPanel>[aria-labelledby="partyResultTitle"]{margin-top:14px}
+.party-member-controls{grid-template-columns:minmax(0,1fr) minmax(115px,.7fr)}
+.party-level-control{display:grid;grid-template-columns:1fr 1fr;gap:4px;align-items:end}
+.party-level-control label{margin:0}
+.party-level-control select{font-size:12px}
+
 </style>
 </head>
 <body>
@@ -396,6 +403,24 @@ main > [role="tablist"] { margin: 0 0 18px; }
    <h3 id="partyMemberTitle">メンバーと食材構成</h3>
    <div id="partyMembers"></div>
   </section>
+ <section class="panel party-results party-examples" aria-labelledby="partyExampleTitle">
+  <h3 id="partyExampleTitle">レシピ別のおすすめ編成</h3>
+  <div class="party-example-filters">
+   <div><label for="partyExampleCategory">料理カテゴリ</label><select id="partyExampleCategory"><option value="">すべて</option><option>カレー・シチュー</option><option>サラダ</option><option>デザート・ドリンク</option></select></div>
+   <div><label for="partyExampleRecipe">レシピ</label><select id="partyExampleRecipe"></select></div>
+   <div><label for="partyExampleCount">編成人数</label><select id="partyExampleCount"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select></div>
+   <div><label for="partyExampleLevel">自動枠のレベル</label><select id="partyExampleLevel"><option value="30">Lv.30</option><option value="60" selected>Lv.60</option></select></div>
+   <label class="check"><input id="partyExampleIngredient" type="checkbox">食材とくいのみ</label>
+   <label class="check"><input id="partyExampleAAA" type="checkbox">AAAのみ（Lv.30はAA）</label>
+   <label class="check"><input id="partyExampleCamp" type="checkbox">いいキャンプチケットあり</label>
+  </div>
+  <fieldset class="party-fixed"><legend>固定メンバー</legend><div id="partyExampleFixed"></div><p class="help">上のパーティから選択します。固定枠は入力した食材配列を使用し、レベルは各メンバーに入力した値を使います。編成例のレベルは自動追加枠に適用します。食材とくい・AAAの条件は自動で追加する枠に適用します。</p></fieldset>
+  <button id="partyExampleRun" class="button" type="button">編成例を計算</button>
+  <p class="help">上で選んだ期間を使い、4時間に1回回収する前提で試算します。ポケモンごとの最大所持数を反映します。キャンチケありでは、おてつだい速度・所持上限が1.2倍（所持上限の端数は切り捨て）になります。編成例の食数は食材量から計算します。性格補正なし・食材確率アップMのみ・げんき80%での通常収集を使用し、同じ図鑑番号は1匹までで、同じ顔ぶれの編成は1通りにまとめます。ミュウは初期食材（エッグ・ハーブ、3枠目未解放）で計算します。最大10通りを表示します。作れる食数が多い順で、同じ食数なら調理後に余る全食材の基礎エナジーが高い順です。1食未満は各食材の充足率（各100%を上限）の平均順です。</p>
+  <p id="partyExampleStatus" class="help" role="status"></p>
+  <div id="partyExampleResult"></div>
+ </section>
+ </div>
   <section class="panel party-results" aria-labelledby="partyResultTitle">
    <h3 id="partyResultTitle">作れるレシピの目安</h3>
    <p class="help">通常収集の期待値を合算します。げんき80%、性格・サブスキル補正なし。スキル由来の食材、手持ちの在庫、イベント補正は計算に含みません。</p>
@@ -408,24 +433,6 @@ main > [role="tablist"] { margin: 0 0 18px; }
    <div id="partyFoodTotals" class="party-food-totals"></div>
    <div id="partyRecipes"></div>
   </section>
- </div>
- <section class="panel party-results party-examples" aria-labelledby="partyExampleTitle">
-  <h3 id="partyExampleTitle">レシピ別のおすすめ編成</h3>
-  <div class="party-example-filters">
-   <div><label for="partyExampleCategory">料理カテゴリ</label><select id="partyExampleCategory"><option value="">すべて</option><option>カレー・シチュー</option><option>サラダ</option><option>デザート・ドリンク</option></select></div>
-   <div><label for="partyExampleRecipe">レシピ</label><select id="partyExampleRecipe"></select></div>
-   <div><label for="partyExampleCount">編成人数</label><select id="partyExampleCount"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select></div>
-   <div><label for="partyExampleLevel">レベル</label><select id="partyExampleLevel"><option value="30">Lv.30</option><option value="60" selected>Lv.60</option></select></div>
-   <label class="check"><input id="partyExampleIngredient" type="checkbox">食材とくいのみ</label>
-   <label class="check"><input id="partyExampleAAA" type="checkbox">AAAのみ（Lv.30はAA）</label>
-   <label class="check"><input id="partyExampleCamp" type="checkbox">いいキャンプチケットあり</label>
-  </div>
-  <fieldset class="party-fixed"><legend>固定メンバー</legend><div id="partyExampleFixed"></div><p class="help">上のパーティから選択します。固定枠は入力した食材配列を使用し、レベルは編成例の設定に揃えます。食材とくい・AAAの条件は自動で追加する枠に適用します。</p></fieldset>
-  <button id="partyExampleRun" class="button" type="button">編成例を計算</button>
-  <p class="help">上で選んだ期間を使い、4時間に1回回収する前提で試算します。ポケモンごとの最大所持数を反映します。キャンチケありでは、おてつだい速度・所持上限が1.2倍（所持上限の端数は切り捨て）になります。編成例の食数は食材量から計算します。性格補正なし・食材確率アップMのみ・げんき80%での通常収集を使用し、同じ図鑑番号は1匹までで、同じ顔ぶれの編成は1通りにまとめます。ミュウは初期食材（エッグ・ハーブ、3枠目未解放）で計算します。最大10通りを表示します。作れる食数が多い順で、同じ食数なら調理後に余る全食材の基礎エナジーが高い順です。1食未満は各食材の充足率（各100%を上限）の平均順です。</p>
-  <p id="partyExampleStatus" class="help" role="status"></p>
-  <div id="partyExampleResult"></div>
- </section>
 </section>
 </main>
 <dialog id="natureDialog" aria-labelledby="natureTitle" aria-describedby="natureHelp">
@@ -2102,6 +2109,8 @@ const PartyPlanner = (() => {
 
  function renderFoods(index) {
   const member = members[index];
+  const preset=editor.children[index].querySelector('.party-level-preset');
+  preset.value=[1,25,30,50,60,70].includes(member.level)?member.level:'';
   const host = editor.children[index].querySelector('.party-slots');
   const species = SleepLab.species[member.pokemon];
   host.replaceChildren();
@@ -2227,7 +2236,7 @@ const PartyPlanner = (() => {
  members.forEach((member, index) => {
   const card = document.createElement('section');
   card.className = 'party-member';
-  card.innerHTML = '<div class="party-member-controls"><label>メンバー' + (index + 1) + '<select></select></label><label>レベル<input type="number" min="1" max="70" step="1" inputmode="numeric"></label></div><p class="help party-member-note" hidden></p><div class="party-slots"></div>';
+  card.innerHTML = '<div class="party-member-controls"><label>メンバー' + (index + 1) + '<select></select></label><div class="party-level-control"><label>レベル<input type="number" min="1" max="70" step="1" inputmode="numeric"></label><select class="party-level-preset" aria-label="レベルの候補"><option value="">候補</option><option value="1">Lv.1</option><option value="25">Lv.25</option><option value="30">Lv.30</option><option value="50">Lv.50</option><option value="60">Lv.60</option><option value="70">Lv.70</option></select></div></div><p class="help party-member-note" hidden></p><div class="party-slots"></div>';
   const select = card.querySelector('select');
   const level = card.querySelector('input');
   select.add(new Option('ポケモンを選択', ''));
@@ -2236,6 +2245,12 @@ const PartyPlanner = (() => {
    setSpecies(member, select.value);
    card.querySelector('.party-member-note').hidden = true;
    renderFoods(index);renderResults();
+  });
+  const preset=card.querySelector('.party-level-preset');
+  preset.addEventListener('change',()=>{
+   if(!preset.value)return;
+   level.value=preset.value;
+   level.dispatchEvent(new Event('input',{bubbles:true}));
   });
   level.addEventListener('input', () => {
    member.level = PartyPlanner.parseLevel(level.value);
@@ -2356,23 +2371,31 @@ const PartyExamples=(()=>{
  const cache=new Map();
  const ingredientFinderM=SleepLab.subs.findIndex(sub=>sub.name==='食材確率アップM');
 
+ function slotsAt(pokemon,level){
+  const p=SleepLab.species[pokemon];
+  const slots=pokemon==='mew'?[[p.slots[0].find(food=>food.id==='egg')],[p.slots[1].find(food=>food.id==='herb')]]:p.slots;
+  return slots.slice(0,SleepLab.countFoodSlots(level));
+ }
+ function evaluate(pokemon,foods,level,hours,campTicket){
+  const p=SleepLab.species[pokemon];
+  const result=SleepLab.calculate({
+   ...SleepLab.defaults,pokemon,level,collectionHours:hours,campTicket,mainLevel:1,foodSlotLimit:foods.length,
+   baseTime:p.time,baseIng:p.ing,baseSkill:p.skill,
+   food1:foods[0].id,food2:foods[1]?.id??p.defaultFood2,food3:foods[2]?.id??p.defaultFood3
+  },0,[ingredientFinderM]);
+  const letters=[...new Set(p.slots.flat().map(food=>food.id))];
+  const layout=letters.length<=3?foods.map(food=>'ABC'[letters.indexOf(food.id)]).join(''):'';
+  return {pokemon,species:p,foods,layout,result,level};
+ }
  function candidates(level,hours,ingredientOnly,campTicket){
   const key=level+'|'+hours+'|'+campTicket;
   if(!cache.has(key)){
    const entries=[];
-   for(const [pokemon,p] of Object.entries(SleepLab.species)){
-    const slots=pokemon==='mew'?[[p.slots[0].find(food=>food.id==='egg')],[p.slots[1].find(food=>food.id==='herb')]]:
-     p.slots.slice(0,SleepLab.countFoodSlots(level));
+   for(const pokemon of Object.keys(SleepLab.species)){
+    const slots=slotsAt(pokemon,level);
     const layouts=slots.reduce((rows,slot)=>rows.flatMap(row=>slot.map(food=>[...row,food])),[[]]);
     for(const foods of layouts){
-     const result=SleepLab.calculate({
-      ...SleepLab.defaults,pokemon,level,collectionHours:hours,campTicket,mainLevel:1,foodSlotLimit:foods.length,
-      baseTime:p.time,baseIng:p.ing,baseSkill:p.skill,
-      food1:foods[0].id,food2:foods[1].id,food3:foods[2]?.id??p.defaultFood3
-     },0,[ingredientFinderM]);
-     const letters=[...new Set(p.slots.flat().map(food=>food.id))];
-     const layout=letters.length<=3?foods.map(food=>'ABC'[letters.indexOf(food.id)]).join(''):'';
-     entries.push({pokemon,species:p,foods,layout,result});
+     entries.push(evaluate(pokemon,foods,level,hours,campTicket));
     }
    }
    cache.set(key,entries);
@@ -2383,13 +2406,17 @@ const PartyExamples=(()=>{
  function recommend(recipe,{count,level,hours,days,ingredientOnly,aaaOnly=false,campTicket=false,fixed=[]}){
   const needs=Object.entries(recipe.ingredients);
   const recipeEnergy=needs.reduce((sum,[id,count])=>sum+SleepLab.foods[id].value*count,0);
-  const entries=candidates(level,hours,false,campTicket).map((member,index)=>({
+  const entryFor=(member,index)=>({
    member,index,number:member.species.dex,
    energy:Object.entries(SleepLab.foods).reduce((sum,[id,food])=>sum+member.result[id]*days*food.value,0),
    amounts:needs.map(([id])=>member.result[id]*days)
-  }));
-  const locked=fixed.map(config=>entries.find(({member})=>member.pokemon===config.pokemon&&
-   (config.pokemon==='mew'||member.foods.every((food,i)=>food.id===config['food'+(i+1)]))));
+  });
+  const entries=candidates(level,hours,false,campTicket).map(entryFor);
+  const locked=fixed.map((config,index)=>{
+   if(!SleepLab.species[config.pokemon]||!SleepLab.validLevel(config.level))return null;
+   const foods=slotsAt(config.pokemon,config.level).map((slot,i)=>config.pokemon==='mew'?slot[0]:slot.find(food=>food.id===config['food'+(i+1)]));
+   return foods.every(Boolean)?entryFor(evaluate(config.pokemon,foods,config.level,hours,campTicket),-index-1):null;
+  });
   if(locked.some(entry=>!entry)||locked.length>count||new Set(locked.map(entry=>entry.number)).size!==locked.length)return [];
   const pool=entries.filter(({member})=>(!ingredientOnly||member.species.specialty==='ingredient')&&
    (!aaaOnly||member.foods.every(food=>food.id===member.foods[0].id)));
@@ -2460,7 +2487,7 @@ const PartyExamples=(()=>{
    const key=i+':'+member.pokemon,label=document.createElement('label'),input=document.createElement('input');
    label.className='check';
    input.type='checkbox';input.value=i;input.dataset.member=key;input.checked=checked.has(key);
-   label.append(input,(i+1)+'枠目 '+SleepLab.species[member.pokemon].name);
+   label.append(input,(i+1)+'枠目 '+SleepLab.species[member.pokemon].name+(member.level?' Lv.'+member.level:'（レベル未入力）'));
    fixedBox.append(label);
   });
   if(!fixedBox.children.length)fixedBox.textContent='パーティにポケモンを登録すると、ここで固定できます。';
@@ -2474,6 +2501,11 @@ const PartyExamples=(()=>{
   const campTicket=$('partyExampleCamp').checked;
   const days=Number($('partyDays').value);
   const fixed=[...fixedBox.querySelectorAll('input:checked')].map(input=>partyRoster[Number(input.value)]);
+  if(fixed.some(member=>!SleepLab.validLevel(member.level))){
+   output.replaceChildren();
+   status.textContent='固定メンバーのレベルを選択または入力してください。';
+   return;
+  }
   if(fixed.length>count||new Set(fixed.map(member=>SleepLab.species[member.pokemon].dex)).size!==fixed.length){
    output.replaceChildren();
    status.textContent=fixed.length>count?'編成人数は固定メンバー数以上にしてください。':'同じ図鑑番号のポケモンは1匹だけ固定できます。';
@@ -2497,7 +2529,7 @@ const PartyExamples=(()=>{
    for(const member of example.members){
     const row=document.createElement('li'),image=document.createElement('img'),name=document.createElement('strong');
     image.src=member.species.image;image.alt='';image.width=36;image.height=36;
-    name.textContent=(fixed.some(entry=>entry.pokemon===member.pokemon)?'固定 · ':'')+member.species.name+(member.layout?'（'+member.layout+'）':'');
+    name.textContent=(fixed.some(entry=>entry.pokemon===member.pokemon)?'固定 · ':'')+member.species.name+' Lv.'+member.level+(member.layout?'（'+member.layout+'）':'');
     const foods=document.createElement('div');foods.className='party-example-foods';
     for(const food of member.foods)foods.append(ingredient(food.id,food.count));
     row.append(image,name,foods);members.append(row);
