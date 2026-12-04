@@ -405,10 +405,12 @@ main > [role="tablist"] { margin: 0 0 18px; }
  <section class="panel party-results party-examples" aria-labelledby="partyExampleTitle">
   <h3 id="partyExampleTitle">レシピ別のおすすめ編成</h3>
   <div class="party-example-filters">
+   <div><label for="partyExampleCategory">料理カテゴリ</label><select id="partyExampleCategory"><option value="">すべて</option><option>カレー・シチュー</option><option>サラダ</option><option>デザート・ドリンク</option></select></div>
    <div><label for="partyExampleRecipe">レシピ</label><select id="partyExampleRecipe"></select></div>
    <div><label for="partyExampleCount">編成人数</label><select id="partyExampleCount"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select></div>
    <div><label for="partyExampleLevel">レベル</label><select id="partyExampleLevel"><option value="30">Lv.30</option><option value="60" selected>Lv.60</option></select></div>
    <label class="check"><input id="partyExampleIngredient" type="checkbox">食材とくいのみ</label>
+   <label class="check"><input id="partyExampleAAA" type="checkbox">AAAのみ（Lv.30はAA）</label>
   </div>
   <button id="partyExampleRun" class="button" type="button">編成例を計算</button>
   <p class="help">上で選んだ期間・回収頻度で試算します。性格・サブスキル補正なし、げんき80%での通常収集を使用し、同じ図鑑番号は1匹まで。最大10通りを表示します。1食以上は食数期待値、1食未満は各食材の充足率（各100%を上限）の平均順です。</p>
@@ -2363,9 +2365,9 @@ const PartyExamples=(()=>{
   return cache.get(key).filter(entry=>!ingredientOnly||entry.species.specialty==='ingredient');
  }
 
- function recommend(recipe,{count,level,hours,days,ingredientOnly}){
+ function recommend(recipe,{count,level,hours,days,ingredientOnly,aaaOnly=false}){
   const needs=Object.entries(recipe.ingredients);
-  const pool=candidates(level,hours,ingredientOnly).map((member,index)=>({
+  const pool=candidates(level,hours,ingredientOnly).filter(member=>!aaaOnly||member.foods.every(food=>food.id===member.foods[0].id)).map((member,index)=>({
    member,index,number:member.species.dex,amounts:needs.map(([id])=>member.result[id]*days)
   }));
   const compare=(a,b)=>b.score-a.score||b.minimum-a.minimum;
@@ -2397,14 +2399,23 @@ const PartyExamples=(()=>{
 
 (()=>{
  const recipePicker=$('partyExampleRecipe'),output=$('partyExampleResult'),status=$('partyExampleStatus');
- const categories=new Map();
- for(const recipe of RECIPE_DATA.recipes){
-  if(!categories.has(recipe.category)){
-   const options=document.createElement('optgroup');options.label=recipe.category;
-   categories.set(recipe.category,options);recipePicker.append(options);
+ function updateRecipes(){
+  const previous=recipePicker.value;
+  const category=$('partyExampleCategory').value;
+  const categories=new Map();
+  recipePicker.replaceChildren();
+  for(const recipe of RECIPE_DATA.recipes){
+   if(category&&recipe.category!==category)continue;
+   if(!categories.has(recipe.category)){
+    const options=document.createElement('optgroup');options.label=recipe.category;
+    categories.set(recipe.category,options);recipePicker.append(options);
+   }
+   categories.get(recipe.category).append(option(recipe.id,recipe.name));
   }
-  categories.get(recipe.category).append(option(recipe.id,recipe.name));
+  if([...recipePicker.options].some(entry=>entry.value===previous))recipePicker.value=previous;
  }
+ updateRecipes();
+ $('partyExampleCategory').addEventListener('change',updateRecipes);
  function ingredient(id,count){
   const item=document.createElement('span'),image=foodImage(id,true);
   image.alt=SleepLab.foods[id].name;image.title=image.alt;
@@ -2415,7 +2426,7 @@ const PartyExamples=(()=>{
   const recipe=RECIPE_DATA.recipes.find(entry=>entry.id===recipePicker.value);
   const level=Number($('partyExampleLevel').value),count=Number($('partyExampleCount').value);
   const days=Number($('partyDays').value),hours=Number($('partyHours').value);
-  const examples=PartyExamples.recommend(recipe,{level,count,days,hours,ingredientOnly:$('partyExampleIngredient').checked});
+  const examples=PartyExamples.recommend(recipe,{level,count,days,hours,ingredientOnly:$('partyExampleIngredient').checked,aaaOnly:$('partyExampleAAA').checked});
   output.replaceChildren();
   if(!examples.length){status.textContent='指定の人数で候補が見つかりませんでした。';return;}
   status.textContent=count+'匹 / Lv.'+level+' / '+days+'日間 · '+examples.length+'通り';
@@ -2450,7 +2461,7 @@ const PartyExamples=(()=>{
    group.append(members,title,totals);output.append(group);
   });
  });
- for(const id of ['partyExampleRecipe','partyExampleLevel','partyExampleCount','partyExampleIngredient','partyDays','partyHours']){
+ for(const id of ['partyExampleCategory','partyExampleAAA','partyExampleRecipe','partyExampleLevel','partyExampleCount','partyExampleIngredient','partyDays','partyHours']){
   $(id).addEventListener('change',()=>{status.textContent='';output.replaceChildren();});
  }
 })();
