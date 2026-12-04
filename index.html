@@ -218,6 +218,12 @@ main > [role="tablist"] { margin: 0 0 18px; }
 
 .dex-mew-skill{max-width:420px;margin-block:8px}
 
+.compact-select-options .compact-pokemon-option{display:flex;align-items:center;gap:8px}
+.compact-pokemon-option img{object-fit:contain;flex-shrink:0}
+.compact-select-control.with-pokemon-icons{display:grid;position:relative;grid-template-columns:minmax(0,1fr);min-width:0}
+.with-pokemon-icons select{pointer-events:none}
+.with-pokemon-icons .compact-select-trigger{display:block;position:absolute;inset:0;width:100%;border:0;border-radius:8px;background:transparent;padding:0;touch-action:manipulation}
+
 .party-heading { margin-bottom: 14px; }
 .party-layout { display: grid; grid-template-columns: minmax(0, 390px) minmax(0, 1fr); gap: 14px; align-items: start; }
 .party-inputs, .party-results { padding: 16px; }
@@ -295,7 +301,7 @@ main > [role="tablist"] { margin: 0 0 18px; }
 <div class="tabs" role="tablist" aria-label="機能切り替え"><button id="expectationTab" role="tab" aria-selected="true" aria-controls="expectationPanel">期待値ランキング</button><button id="candyTab" role="tab" aria-selected="false" aria-controls="candyPanel" tabindex="-1">必要アメ計算</button><button id="recipeTab" role="tab" aria-selected="false" aria-controls="recipePanel" tabindex="-1">レシピ食材計算</button><button id="partyTab" type="button" role="tab" aria-selected="false" aria-controls="partyPanel" tabindex="-1">パーティ料理計算</button><button id="fieldTab" role="tab" aria-selected="false" aria-controls="fieldPanel" tabindex="-1">フィールド別出現一覧</button><button id="dexTab" type="button" role="tab" aria-selected="false" aria-controls="dexPanel" tabindex="-1">ポケモン図鑑</button></div><section id="expectationPanel" role="tabpanel" aria-labelledby="expectationTab"><div class="layout">
 <aside class="panel config"><details class="upload-box" id="uploadPanel"><summary>▧ 画像から個体を入力</summary><section aria-label="画像から個体を入力" style="padding-top:12px"><label for="imageFile">おてつだい能力画面のスクリーンショット</label><input id="imageFile" type="file" accept="image/png,image/jpeg,image/webp"><p class="help">画像を選ぶと読取結果を自動反映します。画像は外部に送信しません。OCRエンジン取得時のみ通信が必要です。</p><p id="importStatus" class="help" role="status">対応：収録ポケモン全種（日本語の能力画面）</p><img id="imagePreview" hidden alt="読み取り対象のスクリーンショット" style="width:100%;max-height:180px;object-fit:contain;margin-top:10px"><div id="evolutionPicker" hidden><label for="evolutionTarget">分岐進化の計算先</label><select id="evolutionTarget"></select><button id="applyEvolution" type="button" class="button">この進化先で反映</button></div><ul id="importReport" class="import-report"></ul><details style="padding:8px 0"><summary>読み取った文字を見る</summary><textarea id="ocrText" readonly aria-label="OCRの読取文字" style="width:100%;height:140px;font-size:11px;margin-top:8px"></textarea></details><p class="help">文字の誤認識があります。未読取項目は結果に明記します。食材は個数と見えているアイコンから候補を判定します。曖昧な枠は手動で確認してください。入力済みの比較レベルは維持します。</p></section></details><hr class="divider">
 <div class="section-title"><h2><span class="step">01</span>比較する条件</h2><span class="tag">LOCAL</span></div>
-<div class="field"><label for="pokemonSearch">ポケモン名で検索</label><input type="search" id="pokemonSearch" placeholder="例：じば、リザ、ﾋﾟｶ" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="pokemonSuggestions" autocomplete="off"><div id="pokemonSuggestions" role="listbox" aria-label="ポケモン検索候補" hidden></div><p id="catalogCount" class="help"></p></div><div class="field"><label for="pokemon">ポケモン</label><select id="pokemon"></select><p id="specialtyHint" class="specialty-hint"></p><p id="dataQuality" class="error" hidden></p><div class="help">進化前・中間進化を含め、選んだ姿で計算します。</div></div>
+<div class="field"><label for="pokemonSearch">ポケモン名で検索</label><input type="search" id="pokemonSearch" placeholder="例：じば、リザ、ﾋﾟｶ" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="pokemonSuggestions" autocomplete="off"><div id="pokemonSuggestions" role="listbox" aria-label="ポケモン検索候補" hidden></div><p id="catalogCount" class="help"></p></div><div class="field"><label for="pokemon">ポケモン</label><select id="pokemon" data-pokemon-icons></select><p id="specialtyHint" class="specialty-hint"></p><p id="dataQuality" class="error" hidden></p><div class="help">進化前・中間進化を含め、選んだ姿で計算します。</div></div>
 <div class="two"><div class="field"><label for="level">ポケモンのレベル</label><div class="level-controls"><input id="level" type="number" min="1" max="70" step="1" value="60" inputmode="numeric" required><select id="levelPreset" aria-label="レベルの候補"><option value="">候補</option><option value="25">Lv.25</option><option value="30">Lv.30</option><option value="60" selected>Lv.60</option><option value="70">Lv.70</option></select></div></div><div class="field"><label for="mainLevel">メインスキルの基礎Lv.</label><select id="mainLevel"></select></div></div>
 <p id="mainHelp" class="help" style="margin-top:-8px">食材ゲットS。基礎Lv.は進化・たねによる分。サブスキルのLv.アップは自動加算（上限7）。</p>
 <div class="field"><label for="collectionHours">回収間隔</label><select id="collectionHours"><option value="4">4時間ごと（初期値）</option><option value="6">6時間ごと</option></select><label class="check"><input id="skillEvent" type="checkbox">スキル発動回数のイベント補正 ×1.25</label><p id="capacityInfo" class="help"></p></div><details><summary>エナジー換算条件</summary><label class="check"><input id="berryFavorite" type="checkbox">カビゴンの好物きのみ（2倍）</label><label for="fieldBonus">フィールドボーナス（%）</label><input id="fieldBonus" type="number" min="0" max="100" value="0"><label for="cookMultiplier">食材エナジー換算倍率</label><input id="cookMultiplier" type="number" min="0" max="20" step="0.01" value="1"><p class="help">きのみバースト：5匹中3匹が好物一致。自身は実際のきのみ、他4匹は全18種のレベル補正・丸め後エナジーの等重み平均、全員同レベル。自身の一致は上のチェックに従います。ばけのかわの大成功、りゅうせいぐんの追加条件は未計算。初期値1倍＝食材の基礎エナジー。レシピ・料理Lv.・大成功は個別計算しません。スキル食材は全20食材の基礎値平均で換算。回復・チーム依存・未計算の追加効果は含みません。</p></details><hr class="divider"><h3>食材構成</h3>
@@ -2243,7 +2249,7 @@ const PartyPlanner = (() => {
  members.forEach((member, index) => {
   const card = document.createElement('section');
   card.className = 'party-member';
-  card.innerHTML = '<div class="party-member-controls"><div><label for="partyMemberSpecies' + index + '">メンバー' + (index + 1) + '</label><select id="partyMemberSpecies' + index + '"></select></div><div class="party-level-control"><label>レベル<input type="number" min="1" max="70" step="1" inputmode="numeric"></label><select class="party-level-preset" aria-label="レベルの候補"><option value="">候補</option><option value="1">Lv.1</option><option value="30">Lv.30</option><option value="60">Lv.60</option></select></div></div><p class="help party-member-note" hidden></p><div class="party-slots"></div>';
+  card.innerHTML = '<div class="party-member-controls"><div><label for="partyMemberSpecies' + index + '">メンバー' + (index + 1) + '</label><select id="partyMemberSpecies' + index + '" data-pokemon-icons></select></div><div class="party-level-control"><label>レベル<input type="number" min="1" max="70" step="1" inputmode="numeric"></label><select class="party-level-preset" aria-label="レベルの候補"><option value="">候補</option><option value="1">Lv.1</option><option value="30">Lv.30</option><option value="60">Lv.60</option></select></div></div><p class="help party-member-note" hidden></p><div class="party-slots"></div>';
   const select = card.querySelector('select');
   const level = card.querySelector('input');
   select.add(new Option('ポケモンを選択', ''));
@@ -2644,7 +2650,17 @@ async function identifyPortrait(canvas,lines){
   const heading=document.createElement('div');heading.className='compact-select-heading';heading.append(title,close);
   const choices=document.createElement('div');choices.className='compact-select-options';
   for(const item of select.options){
-   const choice=document.createElement('button');choice.type='button';choice.textContent=item.label;
+   const choice=document.createElement('button');
+   choice.type='button';
+   if(select.hasAttribute('data-pokemon-icons')){
+    const pokemon=SleepLab.species[item.value];
+    if(pokemon?.image){
+     const icon=document.createElement('img');
+     icon.src=pokemon.image;icon.alt='';icon.width=26;icon.height=26;icon.loading='lazy';icon.decoding='async';
+     choice.className='compact-pokemon-option';choice.append(icon);
+    }
+   }
+   choice.append(item.label);
    choice.disabled=item.disabled||Boolean(item.closest('optgroup')?.disabled);
    if(item.selected)choice.setAttribute('aria-current','true');
    choice.addEventListener('click',()=>{
@@ -2665,6 +2681,7 @@ async function identifyPortrait(canvas,lines){
   if(!select.isConnected||select.parentElement.classList.contains('compact-select-control'))return;
   const wrapper=document.createElement('span');
   wrapper.className='compact-select-control';
+  if(select.hasAttribute('data-pokemon-icons'))wrapper.classList.add('with-pokemon-icons');
   const trigger=document.createElement('button');
   trigger.type='button';trigger.className='compact-select-trigger';
   trigger.setAttribute('aria-haspopup','dialog');
@@ -2673,7 +2690,7 @@ async function identifyPortrait(canvas,lines){
   trigger.addEventListener('click',()=>open(select));
   select.before(wrapper);wrapper.append(select,trigger);
   function sync(){
-   select.inert=mobile.matches;
+   select.inert=mobile.matches||select.hasAttribute('data-pokemon-icons');
    trigger.disabled=select.disabled;
   }
   sync();
@@ -2689,7 +2706,7 @@ async function identifyPortrait(canvas,lines){
   for(const record of records)record.addedNodes.forEach(enhanceWithin);
  }).observe(document.body,{childList:true,subtree:true});
  mobile.addEventListener('change',()=>{
-  document.querySelectorAll('.compact-select-control select').forEach(select=>{select.inert=mobile.matches;});
+  document.querySelectorAll('.compact-select-control select').forEach(select=>{select.inert=mobile.matches||select.hasAttribute('data-pokemon-icons');});
   if(!mobile.matches&&dialog.open)dialog.close();
  });
  dialog.addEventListener('click',event=>{if(event.target===dialog)dialog.close();});
