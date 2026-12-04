@@ -2117,7 +2117,7 @@ const PartyPlanner = (() => {
  function renderFoods(index) {
   const member = members[index];
   const preset=editor.children[index].querySelector('.party-level-preset');
-  preset.value=[25,30,60].includes(member.level)?member.level:'';
+  preset.value=[1,30,60].includes(member.level)?member.level:'';
   const host = editor.children[index].querySelector('.party-slots');
   const species = SleepLab.species[member.pokemon];
   host.replaceChildren();
@@ -2243,7 +2243,7 @@ const PartyPlanner = (() => {
  members.forEach((member, index) => {
   const card = document.createElement('section');
   card.className = 'party-member';
-  card.innerHTML = '<div class="party-member-controls"><div><label for="partyMemberSpecies' + index + '">メンバー' + (index + 1) + '</label><select id="partyMemberSpecies' + index + '"></select></div><div class="party-level-control"><label>レベル<input type="number" min="1" max="70" step="1" inputmode="numeric"></label><select class="party-level-preset" aria-label="レベルの候補"><option value="">候補</option><option value="25">Lv.25</option><option value="30">Lv.30</option><option value="60">Lv.60</option></select></div></div><p class="help party-member-note" hidden></p><div class="party-slots"></div>';
+  card.innerHTML = '<div class="party-member-controls"><div><label for="partyMemberSpecies' + index + '">メンバー' + (index + 1) + '</label><select id="partyMemberSpecies' + index + '"></select></div><div class="party-level-control"><label>レベル<input type="number" min="1" max="70" step="1" inputmode="numeric"></label><select class="party-level-preset" aria-label="レベルの候補"><option value="">候補</option><option value="1">Lv.1</option><option value="30">Lv.30</option><option value="60">Lv.60</option></select></div></div><p class="help party-member-note" hidden></p><div class="party-slots"></div>';
   const select = card.querySelector('select');
   const level = card.querySelector('input');
   select.add(new Option('ポケモンを選択', ''));
