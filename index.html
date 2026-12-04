@@ -269,6 +269,9 @@ main > [role="tablist"] { margin: 0 0 18px; }
 .party-example-team h4{margin:3px 0;font-size:12px}
 .party-example-team h4:first-child{font-size:14px}
 
+.party-fixed{margin:8px 0;padding:5px 8px;border:1px solid var(--line);border-radius:8px}
+#partyExampleFixed{display:flex;flex-wrap:wrap;gap:5px 12px}
+
 </style>
 </head>
 <body>
@@ -417,6 +420,7 @@ main > [role="tablist"] { margin: 0 0 18px; }
    <label class="check"><input id="partyExampleAAA" type="checkbox">AAAのみ（Lv.30はAA）</label>
    <label class="check"><input id="partyExampleCamp" type="checkbox">いいキャンプチケットあり</label>
   </div>
+  <fieldset class="party-fixed"><legend>固定メンバー</legend><div id="partyExampleFixed"></div><p class="help">上のパーティから選択します。固定枠は入力した食材配列を使用し、レベルは編成例の設定に揃えます。食材とくい・AAAの条件は自動で追加する枠に適用します。</p></fieldset>
   <button id="partyExampleRun" class="button" type="button">編成例を計算</button>
   <p class="help">上で選んだ期間を使い、4時間に1回回収する前提で試算します。ポケモンごとの最大所持数を反映します。キャンチケありでは、おてつだい速度・所持上限が1.2倍（所持上限の端数は切り捨て）になります。編成例の食数は食材量から計算します。性格補正なし・食材確率アップMのみ・げんき80%での通常収集を使用し、同じ図鑑番号は1匹までで、同じ顔ぶれの編成は1通りにまとめます。ミュウは初期食材（エッグ・ハーブ、3枠目未解放）で計算します。最大10通りを表示します。作れる食数が多い順で、同じ食数なら調理後に余る全食材の基礎エナジーが高い順です。1食未満は各食材の充足率（各100%を上限）の平均順です。</p>
   <p id="partyExampleStatus" class="help" role="status"></p>
@@ -1968,6 +1972,7 @@ const EVOLUTION_CONDITIONS={
  $('dexTab').addEventListener('focus',()=>{if(!$('dexGrid').hasChildNodes())render();});
 })();
 
+let partyRoster=[];
 const PartyPlanner = (() => {
  function inventory(members, days, collectionHours) {
   const totals = Object.fromEntries(Object.keys(SleepLab.foods).map(id => [id, 0]));
@@ -2134,6 +2139,8 @@ const PartyPlanner = (() => {
  }
 
  function renderResults() {
+  partyRoster=members.map(member=>({...member}));
+  document.dispatchEvent(new Event('party-roster-change'));
   const days = Number(byId('partyDays').value);
   const hours = Number(byId('partyHours').value);
   const category = byId('partyCategory').value;
@@ -2373,17 +2380,29 @@ const PartyExamples=(()=>{
   return cache.get(key).filter(entry=>!ingredientOnly||entry.species.specialty==='ingredient');
  }
 
- function recommend(recipe,{count,level,hours,days,ingredientOnly,aaaOnly=false,campTicket=false}){
+ function recommend(recipe,{count,level,hours,days,ingredientOnly,aaaOnly=false,campTicket=false,fixed=[]}){
   const needs=Object.entries(recipe.ingredients);
   const recipeEnergy=needs.reduce((sum,[id,count])=>sum+SleepLab.foods[id].value*count,0);
-  const pool=candidates(level,hours,ingredientOnly,campTicket).filter(member=>!aaaOnly||member.foods.every(food=>food.id===member.foods[0].id)).map((member,index)=>({
+  const entries=candidates(level,hours,false,campTicket).map((member,index)=>({
    member,index,number:member.species.dex,
    energy:Object.entries(SleepLab.foods).reduce((sum,[id,food])=>sum+member.result[id]*days*food.value,0),
    amounts:needs.map(([id])=>member.result[id]*days)
   }));
+  const locked=fixed.map(config=>entries.find(({member})=>member.pokemon===config.pokemon&&
+   (config.pokemon==='mew'||member.foods.every((food,i)=>food.id===config['food'+(i+1)]))));
+  if(locked.some(entry=>!entry)||locked.length>count||new Set(locked.map(entry=>entry.number)).size!==locked.length)return [];
+  const pool=entries.filter(({member})=>(!ingredientOnly||member.species.specialty==='ingredient')&&
+   (!aaaOnly||member.foods.every(food=>food.id===member.foods[0].id)));
+  function score(members,amounts,energy){
+   const ratios=amounts.map((amount,i)=>amount/needs[i][1]);
+   const minimum=Math.min(...ratios);
+   const coverage=ratios.reduce((sum,ratio)=>sum+Math.min(1,ratio),0)/needs.length;
+   const meals=Math.floor(minimum+1e-9);
+   return {members,amounts,minimum,score:coverage,meals,energy,surplus:Math.max(0,energy-meals*recipeEnergy)};
+  }
   const compare=(a,b)=>b.meals-a.meals||(a.meals?b.surplus-a.surplus:b.score-a.score)||b.minimum-a.minimum;
-  let beam=[{members:[],amounts:needs.map(()=>0),score:0,minimum:0,energy:0,meals:0,surplus:0}];
-  for(let depth=0;depth<count;depth++){
+  let beam=[score(locked,needs.map((_,i)=>locked.reduce((sum,entry)=>sum+entry.amounts[i],0)),locked.reduce((sum,entry)=>sum+entry.energy,0))];
+  for(let depth=locked.length;depth<count;depth++){
    const next=new Map();
    for(const team of beam)for(const candidate of pool){
     if(team.members.some(entry=>entry.number===candidate.number))continue;
@@ -2392,13 +2411,7 @@ const PartyExamples=(()=>{
     const key=members.map(entry=>final?entry.number:entry.index).sort((a,b)=>a-b).join(',');
     if(!final&&next.has(key))continue;
     const amounts=team.amounts.map((amount,i)=>amount+candidate.amounts[i]);
-    const ratios=amounts.map((amount,i)=>amount/needs[i][1]);
-    const minimum=Math.min(...ratios);
-    // Cover every required ingredient first, then increase the limiting ingredient.
-    const coverage=ratios.reduce((sum,ratio)=>sum+Math.min(1,ratio),0)/needs.length;
-    const meals=Math.floor(minimum+1e-9);
-    const energy=team.energy+candidate.energy;
-    const result={members,amounts,minimum,score:coverage,meals,energy,surplus:Math.max(0,energy-meals*recipeEnergy)};
+    const result=score(members,amounts,team.energy+candidate.energy);
     if(!next.has(key)||compare(result,next.get(key))<0)next.set(key,result);
    }
    beam=[...next.values()].sort(compare).slice(0,24);
@@ -2437,12 +2450,36 @@ const PartyExamples=(()=>{
   item.append(image,' ×'+count);
   return item;
  }
+ const fixedBox=$('partyExampleFixed');
+ function clearResults(){status.textContent='';output.replaceChildren();}
+ function renderFixed(){
+  const checked=new Set([...fixedBox.querySelectorAll('input:checked')].map(input=>input.dataset.member));
+  fixedBox.replaceChildren();
+  partyRoster.forEach((member,i)=>{
+   if(!member.pokemon)return;
+   const key=i+':'+member.pokemon,label=document.createElement('label'),input=document.createElement('input');
+   label.className='check';
+   input.type='checkbox';input.value=i;input.dataset.member=key;input.checked=checked.has(key);
+   label.append(input,(i+1)+'枠目 '+SleepLab.species[member.pokemon].name);
+   fixedBox.append(label);
+  });
+  if(!fixedBox.children.length)fixedBox.textContent='パーティにポケモンを登録すると、ここで固定できます。';
+ }
+ renderFixed();
+ document.addEventListener('party-roster-change',()=>{renderFixed();clearResults();});
+ fixedBox.addEventListener('change',clearResults);
  $('partyExampleRun').addEventListener('click',()=>{
   const recipe=RECIPE_DATA.recipes.find(entry=>entry.id===recipePicker.value);
   const level=Number($('partyExampleLevel').value),count=Number($('partyExampleCount').value);
   const campTicket=$('partyExampleCamp').checked;
   const days=Number($('partyDays').value);
-  const examples=PartyExamples.recommend(recipe,{level,count,days,hours:4,campTicket,ingredientOnly:$('partyExampleIngredient').checked,aaaOnly:$('partyExampleAAA').checked});
+  const fixed=[...fixedBox.querySelectorAll('input:checked')].map(input=>partyRoster[Number(input.value)]);
+  if(fixed.length>count||new Set(fixed.map(member=>SleepLab.species[member.pokemon].dex)).size!==fixed.length){
+   output.replaceChildren();
+   status.textContent=fixed.length>count?'編成人数は固定メンバー数以上にしてください。':'同じ図鑑番号のポケモンは1匹だけ固定できます。';
+   return;
+  }
+  const examples=PartyExamples.recommend(recipe,{level,count,days,hours:4,campTicket,fixed,ingredientOnly:$('partyExampleIngredient').checked,aaaOnly:$('partyExampleAAA').checked});
   output.replaceChildren();
   if(!examples.length){status.textContent='指定の人数で候補が見つかりませんでした。';return;}
   status.textContent=count+'匹 / Lv.'+level+' / '+days+'日間 / 4時間ごとに回収 / キャンチケ'+(campTicket?'あり':'なし')+' · '+examples.length+'通り';
@@ -2460,7 +2497,7 @@ const PartyExamples=(()=>{
    for(const member of example.members){
     const row=document.createElement('li'),image=document.createElement('img'),name=document.createElement('strong');
     image.src=member.species.image;image.alt='';image.width=36;image.height=36;
-    name.textContent=member.species.name+(member.layout?'（'+member.layout+'）':'');
+    name.textContent=(fixed.some(entry=>entry.pokemon===member.pokemon)?'固定 · ':'')+member.species.name+(member.layout?'（'+member.layout+'）':'');
     const foods=document.createElement('div');foods.className='party-example-foods';
     for(const food of member.foods)foods.append(ingredient(food.id,food.count));
     row.append(image,name,foods);members.append(row);
