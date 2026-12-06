@@ -237,6 +237,15 @@ main > [role="tablist"] { margin: 0 0 18px; }
  .config #mainHelp{margin-top:0!important}
 }
 
+@media(max-width:760px){
+ .ranking-food-layout{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;align-items:start}
+ .config .ranking-food-layout .food-slot{grid-template-columns:minmax(0,1fr);gap:2px;margin:0;padding:2px 3px;min-width:0}
+ .ranking-food-layout .food-slot+.food-slot{border-left:1px solid var(--line)}
+ .ranking-food-layout .food-slot .food-choices{gap:2px}
+ .ranking-food-layout .food-slot .food-choice,.ranking-food-layout .food-slot .food-choice.active{min-width:0;min-height:28px;padding:2px;border-width:1px;font-size:10px;gap:1px}
+ .ranking-food-layout .food-slot .food-choice .food-icon{width:16px;height:16px}
+}
+
 .party-heading { margin-bottom: 14px; }
 .party-layout { display: grid; grid-template-columns: minmax(0, 390px) minmax(0, 1fr); gap: 14px; align-items: start; }
 .party-inputs, .party-results { padding: 16px; }
@@ -472,9 +481,10 @@ main > [role="tablist"] { margin: 0 0 18px; }
 <div class="field"><label for="collectionHours">回収間隔</label><select id="collectionHours"><option value="4">4時間ごと</option><option value="6">6時間ごと</option></select></div></div>
 <p id="mainHelp" class="help" style="margin-top:-8px">食材ゲットS。基礎Lv.は進化・たねによる分。サブスキルのLv.アップは自動加算（上限7）。</p>
 <div class="ranking-conditions"><label class="check"><input id="skillEvent" type="checkbox">スキル発動回数のイベント補正 ×1.25</label><p id="capacityInfo" class="help"></p></div><details><summary>エナジー換算条件</summary><label class="check"><input id="berryFavorite" type="checkbox">カビゴンの好物きのみ（2倍）</label><label for="fieldBonus">フィールドボーナス（%）</label><input id="fieldBonus" type="number" min="0" max="100" value="0"><label for="cookMultiplier">食材エナジー換算倍率</label><input id="cookMultiplier" type="number" min="0" max="20" step="0.01" value="1"><p class="help">きのみバースト：5匹中3匹が好物一致。自身は実際のきのみ、他4匹は全18種のレベル補正・丸め後エナジーの等重み平均、全員同レベル。自身の一致は上のチェックに従います。ばけのかわの大成功、りゅうせいぐんの追加条件は未計算。初期値1倍＝食材の基礎エナジー。レシピ・料理Lv.・大成功は個別計算しません。スキル食材は全20食材の基礎値平均で換算。回復・チーム依存・未計算の追加効果は含みません。</p></details><hr class="divider"><h3>食材構成</h3>
-<div class="field food-slot"><label for="food1">Lv.1</label><select id="food1" class="native-food-select" tabindex="-1" aria-hidden="true"></select><div id="foodChoices1" class="food-choices" role="group" aria-label="第1食材のアイコン選択"></div></div>
+<div class="ranking-food-layout"><div class="field food-slot"><label for="food1">Lv.1</label><select id="food1" class="native-food-select" tabindex="-1" aria-hidden="true"></select><div id="foodChoices1" class="food-choices" role="group" aria-label="第1食材のアイコン選択"></div></div>
 <div class="field food-slot"><label for="food2">Lv.30</label><select id="food2" class="native-food-select" tabindex="-1" aria-hidden="true"></select><div id="foodChoices2" class="food-choices" role="group" aria-label="第2食材のアイコン選択"></div></div>
 <div class="field food-slot"><label for="food3">Lv.60</label><select id="food3" class="native-food-select" tabindex="-1" aria-hidden="true"></select><div id="foodChoices3" class="food-choices" role="group" aria-label="第3食材のアイコン選択"></div></div>
+</div>
 <p id="unlockNote" class="help"></p><hr class="divider"><h3><span class="step">02</span>調べたい個体</h3>
 <div class="field"><label for="openNature">性格</label><select id="nature" hidden></select><button type="button" id="openNature" class="nature-trigger" aria-haspopup="dialog"></button></div>
 <div class="sub-fields"><div class="sub-field"><label for="sub0">Lv.10</label><select id="sub0"></select></div><div class="sub-field"><label for="sub1">Lv.25</label><select id="sub1"></select></div><div class="sub-field"><label for="sub2">Lv.50</label><select id="sub2"></select></div><div class="sub-field"><label for="sub3">Lv.70</label><select id="sub3"></select></div></div>
