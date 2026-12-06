@@ -224,6 +224,19 @@ main > [role="tablist"] { margin: 0 0 18px; }
 .with-pokemon-icons select{pointer-events:none}
 .with-pokemon-icons .compact-select-trigger{display:block;position:absolute;inset:0;width:100%;border:0;border-radius:8px;background:transparent;padding:0;touch-action:manipulation}
 
+.ranking-pokemon-fields,.ranking-base-fields{display:grid;gap:4px;align-items:start}
+.ranking-pokemon-fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ranking-base-fields{grid-template-columns:minmax(0,1.08fr) minmax(0,.9fr) minmax(0,.95fr)}
+.ranking-pokemon-fields .field,.ranking-base-fields .field{min-width:0}
+.ranking-base-fields input,.ranking-base-fields select{width:100%;min-width:0}
+.ranking-conditions{margin:4px 0}
+@media(max-width:740px){
+ .config .ranking-pokemon-fields .field,.config .ranking-base-fields .field{margin-bottom:5px}
+ .config .ranking-pokemon-fields select,.config .ranking-pokemon-fields input,.config .ranking-base-fields select,.config .ranking-base-fields input{min-height:32px;padding:3px 4px;font-size:11px}
+ .config .ranking-base-fields label{font-size:11px}
+ .config #mainHelp{margin-top:0!important}
+}
+
 .party-heading { margin-bottom: 14px; }
 .party-layout { display: grid; grid-template-columns: minmax(0, 390px) minmax(0, 1fr); gap: 14px; align-items: start; }
 .party-inputs, .party-results { padding: 16px; }
@@ -443,6 +456,8 @@ main > [role="tablist"] { margin: 0 0 18px; }
 
 .compact-icon-only .compact-select-trigger{gap:3px;padding-inline:3px}
 
+.weekly-field-settings.weekly-settings{grid-template-columns:minmax(0,1.4fr) minmax(0,.7fr) minmax(0,1fr) minmax(0,.9fr) minmax(0,.65fr)}
+
 </style>
 </head>
 <body>
@@ -452,10 +467,11 @@ main > [role="tablist"] { margin: 0 0 18px; }
 <div class="tabs" role="tablist" aria-label="機能切り替え"><button id="expectationTab" role="tab" aria-selected="true" aria-controls="expectationPanel">期待値ランキング</button><button id="candyTab" role="tab" aria-selected="false" aria-controls="candyPanel" tabindex="-1">必要アメ計算</button><button id="recipeTab" role="tab" aria-selected="false" aria-controls="recipePanel" tabindex="-1">レシピ食材計算</button><button id="partyTab" type="button" role="tab" aria-selected="false" aria-controls="partyPanel" tabindex="-1">パーティ料理計算</button><button id="fieldTab" role="tab" aria-selected="false" aria-controls="fieldPanel" tabindex="-1">フィールド別出現一覧</button><button id="dexTab" type="button" role="tab" aria-selected="false" aria-controls="dexPanel" tabindex="-1">ポケモン図鑑</button><button id="weeklyTab" type="button" role="tab" aria-selected="false" aria-controls="weeklyPanel" tabindex="-1">週間エナジー</button></div><section id="expectationPanel" role="tabpanel" aria-labelledby="expectationTab"><div class="layout">
 <aside class="panel config"><details class="upload-box" id="uploadPanel"><summary>▧ 画像から個体を入力</summary><section aria-label="画像から個体を入力" style="padding-top:12px"><label for="imageFile">おてつだい能力画面のスクリーンショット</label><input id="imageFile" type="file" accept="image/png,image/jpeg,image/webp"><p class="help">画像を選ぶと読取結果を自動反映します。画像は外部に送信しません。OCRエンジン取得時のみ通信が必要です。</p><p id="importStatus" class="help" role="status">対応：収録ポケモン全種（日本語の能力画面）</p><img id="imagePreview" hidden alt="読み取り対象のスクリーンショット" style="width:100%;max-height:180px;object-fit:contain;margin-top:10px"><div id="evolutionPicker" hidden><label for="evolutionTarget">分岐進化の計算先</label><select id="evolutionTarget"></select><button id="applyEvolution" type="button" class="button">この進化先で反映</button></div><ul id="importReport" class="import-report"></ul><details style="padding:8px 0"><summary>読み取った文字を見る</summary><textarea id="ocrText" readonly aria-label="OCRの読取文字" style="width:100%;height:140px;font-size:11px;margin-top:8px"></textarea></details><p class="help">文字の誤認識があります。未読取項目は結果に明記します。食材は個数と見えているアイコンから候補を判定します。曖昧な枠は手動で確認してください。入力済みの比較レベルは維持します。</p></section></details><hr class="divider">
 <div class="section-title"><h2><span class="step">01</span>比較する条件</h2><span class="tag">LOCAL</span></div>
-<div class="field"><label for="pokemonSearch">ポケモン名で検索</label><input type="search" id="pokemonSearch" placeholder="例：じば、リザ、ﾋﾟｶ" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="pokemonSuggestions" autocomplete="off"><div id="pokemonSuggestions" role="listbox" aria-label="ポケモン検索候補" hidden></div><p id="catalogCount" class="help"></p></div><div class="field"><label for="pokemon">ポケモン</label><select id="pokemon" data-pokemon-icons data-icon-only data-selected-name></select><p id="specialtyHint" class="specialty-hint"></p><p id="dataQuality" class="error" hidden></p><div class="help">進化前・中間進化を含め、選んだ姿で計算します。</div></div>
-<div class="two"><div class="field"><label for="level">ポケモンのレベル</label><div class="level-controls"><input id="level" type="number" min="1" max="70" step="1" value="60" inputmode="numeric" required><select id="levelPreset" aria-label="レベルの候補"><option value="">候補</option><option value="25">Lv.25</option><option value="30">Lv.30</option><option value="60" selected>Lv.60</option><option value="70">Lv.70</option></select></div></div><div class="field"><label for="mainLevel">メインスキルの基礎Lv.</label><select id="mainLevel"></select></div></div>
+<div class="ranking-pokemon-fields"><div class="field"><label for="pokemonSearch">ポケモン名で検索</label><input type="search" id="pokemonSearch" placeholder="例：じば、リザ、ﾋﾟｶ" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="pokemonSuggestions" autocomplete="off"><div id="pokemonSuggestions" role="listbox" aria-label="ポケモン検索候補" hidden></div><p id="catalogCount" class="help"></p></div><div class="field"><label for="pokemon">ポケモン</label><select id="pokemon" data-pokemon-icons data-icon-only data-selected-name></select><p id="specialtyHint" class="specialty-hint"></p><p id="dataQuality" class="error" hidden></p><div class="help">進化前・中間進化を含め、選んだ姿で計算します。</div></div></div>
+<div class="ranking-base-fields"><div class="field"><label for="level">レベル</label><div class="level-controls"><input id="level" type="number" min="1" max="70" step="1" value="60" inputmode="numeric" required><select id="levelPreset" aria-label="レベルの候補"><option value="">候補</option><option value="25">Lv.25</option><option value="30">Lv.30</option><option value="60" selected>Lv.60</option><option value="70">Lv.70</option></select></div></div><div class="field"><label for="mainLevel">スキル基礎Lv.</label><select id="mainLevel"></select></div>
+<div class="field"><label for="collectionHours">回収間隔</label><select id="collectionHours"><option value="4">4時間ごと</option><option value="6">6時間ごと</option></select></div></div>
 <p id="mainHelp" class="help" style="margin-top:-8px">食材ゲットS。基礎Lv.は進化・たねによる分。サブスキルのLv.アップは自動加算（上限7）。</p>
-<div class="field"><label for="collectionHours">回収間隔</label><select id="collectionHours"><option value="4">4時間ごと（初期値）</option><option value="6">6時間ごと</option></select><label class="check"><input id="skillEvent" type="checkbox">スキル発動回数のイベント補正 ×1.25</label><p id="capacityInfo" class="help"></p></div><details><summary>エナジー換算条件</summary><label class="check"><input id="berryFavorite" type="checkbox">カビゴンの好物きのみ（2倍）</label><label for="fieldBonus">フィールドボーナス（%）</label><input id="fieldBonus" type="number" min="0" max="100" value="0"><label for="cookMultiplier">食材エナジー換算倍率</label><input id="cookMultiplier" type="number" min="0" max="20" step="0.01" value="1"><p class="help">きのみバースト：5匹中3匹が好物一致。自身は実際のきのみ、他4匹は全18種のレベル補正・丸め後エナジーの等重み平均、全員同レベル。自身の一致は上のチェックに従います。ばけのかわの大成功、りゅうせいぐんの追加条件は未計算。初期値1倍＝食材の基礎エナジー。レシピ・料理Lv.・大成功は個別計算しません。スキル食材は全20食材の基礎値平均で換算。回復・チーム依存・未計算の追加効果は含みません。</p></details><hr class="divider"><h3>食材構成</h3>
+<div class="ranking-conditions"><label class="check"><input id="skillEvent" type="checkbox">スキル発動回数のイベント補正 ×1.25</label><p id="capacityInfo" class="help"></p></div><details><summary>エナジー換算条件</summary><label class="check"><input id="berryFavorite" type="checkbox">カビゴンの好物きのみ（2倍）</label><label for="fieldBonus">フィールドボーナス（%）</label><input id="fieldBonus" type="number" min="0" max="100" value="0"><label for="cookMultiplier">食材エナジー換算倍率</label><input id="cookMultiplier" type="number" min="0" max="20" step="0.01" value="1"><p class="help">きのみバースト：5匹中3匹が好物一致。自身は実際のきのみ、他4匹は全18種のレベル補正・丸め後エナジーの等重み平均、全員同レベル。自身の一致は上のチェックに従います。ばけのかわの大成功、りゅうせいぐんの追加条件は未計算。初期値1倍＝食材の基礎エナジー。レシピ・料理Lv.・大成功は個別計算しません。スキル食材は全20食材の基礎値平均で換算。回復・チーム依存・未計算の追加効果は含みません。</p></details><hr class="divider"><h3>食材構成</h3>
 <div class="field food-slot"><label for="food1">Lv.1</label><select id="food1" class="native-food-select" tabindex="-1" aria-hidden="true"></select><div id="foodChoices1" class="food-choices" role="group" aria-label="第1食材のアイコン選択"></div></div>
 <div class="field food-slot"><label for="food2">Lv.30</label><select id="food2" class="native-food-select" tabindex="-1" aria-hidden="true"></select><div id="foodChoices2" class="food-choices" role="group" aria-label="第2食材のアイコン選択"></div></div>
 <div class="field food-slot"><label for="food3">Lv.60</label><select id="food3" class="native-food-select" tabindex="-1" aria-hidden="true"></select><div id="foodChoices3" class="food-choices" role="group" aria-label="第3食材のアイコン選択"></div></div>
@@ -556,7 +572,7 @@ main > [role="tablist"] { margin: 0 0 18px; }
   <div id="weeklyTeam" class="weekly-team"></div>
   <div id="weeklyMember"></div>
   <details id="weeklyPoolSettings" class="weekly-details" hidden><summary>交換グループの候補を編集</summary>
-   <p class="help">交換枠をタップして共通の候補を追加します。4時間ごとに、候補から交換枠の数だけ選びます。</p>
+   <p class="help">交換枠をタップして共通の候補を追加します。選んだ回収間隔ごとに、候補から交換枠の数だけ選びます。</p>
    <div id="weeklyPool"></div><button type="button" class="button" id="weeklyAddPool">候補を追加</button>
   </details>
  </div>
@@ -566,6 +582,7 @@ main > [role="tablist"] { margin: 0 0 18px; }
    <div><label for="weeklyField">フィールド</label><select id="weeklyField"></select></div>
    <div><label for="weeklyBonus">ボーナス</label><select id="weeklyBonus"></select></div>
    <div><label for="weeklyCategory">料理種</label><select id="weeklyCategory"><option>カレー・シチュー</option><option>サラダ</option><option>デザート・ドリンク</option></select></div>
+   <div><label for="weeklyTapHours">回収・交代</label><select id="weeklyTapHours"><option value="2">2時間ごと</option><option value="4" selected>4時間ごと</option><option value="6">6時間ごと</option><option value="8">8時間ごと</option></select></div>
    <div><label for="weeklyPot">鍋（平日）</label><select id="weeklyPot"></select></div>
   </div>
   <fieldset id="weeklyFavorites" class="weekly-frame"><legend>カビゴンの好きなきのみ（最大3種）</legend><div id="weeklyBerryList" class="weekly-icons"></div></fieldset>
@@ -579,7 +596,7 @@ main > [role="tablist"] { margin: 0 0 18px; }
  </div>
  <div id="weeklyResults"></div>
  <details class="panel weekly-panel"><summary>試算条件と出典</summary>
-  <p>月曜04:00から7日間。4時間ごとに回収・交代、各日12:00・20:00・翌04:00直前に調理するモデルです。げんき80%、性格・サブスキル補正なし、スキルLv.1。エナジーチャージ等と、対応済みのきのみバーストの基本効果を加算します。食材・鍋・回復・料理チャンスなどのスキル効果、ばけのかわの大成功、食材バッグ上限、EX固有効果は省略します。</p>
+  <p>月曜04:00から7日間。設定した間隔で回収・交代し、各日12:00・20:00・翌04:00直前に調理するモデルです。げんき80%、性格・サブスキル補正なし、スキルLv.1。エナジーチャージ等と、対応済みのきのみバーストの基本効果を加算します。食材・鍋・回復・料理チャンスなどのスキル効果、ばけのかわの大成功、食材バッグ上限、EX固有効果は省略します。</p>
   <p>交換候補は、次の調理に向けて選択レシピの食材充足率が高くなるよう各枠で選びます。調理時は作れる選択レシピのうちレシピ部分のエナジーが高いものを優先します。選択レシピが作れない回は、余剰食材でごちゃまぜ料理を作ります。余剰がなければ在庫から1個使い、食材がない回だけ見送ります。ごちゃまぜにはレシピ経験値が付きません。鍋の空きには、あとで作れる分と次の1食の必要食材を優先して残し、基礎エナジーの高い余剰食材を入れます。</p>
   <p>日曜は鍋2倍。大成功は月〜土が10%で2倍、日曜が30%で3倍。期待エナジーを毎食レシピ経験値に加算し、開始レベルの途中経験値は0として、次の調理からレベル上昇を反映します。</p>
   <a href="https://wikiwiki.jp/poke_sleep/料理#recipe_level" target="_blank" rel="noopener">料理とレシピ経験値の検証</a> · <a href="https://game8.jp/pokemonsleep/542465" target="_blank" rel="noopener">フィールド別の好物きのみ</a> · <a href="https://game8.jp/pokemonsleep/543404" target="_blank" rel="noopener">鍋の拡張段階</a>
@@ -2761,7 +2778,6 @@ const WEEKLY_LEVELS=[[1,0,0],[2,2,1080],[3,4,2324],[4,6,3936],[5,8,5545],[6,9,73
 const WeeklyEnergy=(()=>{
  const ids=Object.keys(SleepLab.foods);
  const days=['月','火','水','木','金','土','日'];
- const hours=4, blocksPerDay=24/hours;
  const empty=()=>Object.fromEntries(ids.map(id=>[id,0]));
  const add=(a,b)=>{for(const id of ids)a[id]+=b[id];};
  const levels=WEEKLY_LEVELS;
@@ -2771,7 +2787,8 @@ const WeeklyEnergy=(()=>{
   '639651':['GREPA','BLUK','BELUE'],'707201':['CHESTO','LUM','YACHE']
  };
 
- function production(config,bonus,preferred){
+ function production(config,bonus,preferred,hours){
+  const blocksPerDay=24/hours;
   const p=SleepLab.species[config.pokemon];
   const result=SleepLab.calculate({...SleepLab.defaults,...config,collectionHours:hours,fieldBonus:bonus,
    berryFavorite:preferred.includes(p.berry),mainLevel:1,baseTime:p.time,baseIng:p.ing,baseSkill:p.skill},0,[]);
@@ -2780,11 +2797,11 @@ const WeeklyEnergy=(()=>{
    activations:result.skill/blocksPerDay,berryUnit:result.berryUnit*(preferred.includes(p.berry)?2:1)*(1+bonus/100)};
  }
 
- function simulate({slots,pool,recipes,categoryRecipes=recipes.map(entry=>entry.recipe),stock,pot,bonus,event,favoriteBerries}){
+ function simulate({slots,pool,recipes,categoryRecipes=recipes.map(entry=>entry.recipe),stock,pot,bonus,event,favoriteBerries,hours=4}){
   const inventory={...empty(),...stock};
   const state=recipes.map(({recipe,level})=>({recipe,start:level,level,xp:levels[level-1][2],count:0,energy:0}));
-  const fixed=slots.map(slot=>slot.mode==='fixed'&&slot.pokemon?production(slot,bonus,favoriteBerries):null);
-  const candidates=pool.map(member=>production(member,bonus,favoriteBerries));
+  const fixed=slots.map(slot=>slot.mode==='fixed'&&slot.pokemon?production(slot,bonus,favoriteBerries,hours):null);
+  const candidates=pool.map(member=>production(member,bonus,favoriteBerries,hours));
   const output=[],skills=new Map(),mixed={count:0,energy:0};
   const reserved={};
   for(const {recipe} of state)for(const [id,n] of Object.entries(recipe.ingredients))reserved[id]=Math.max(reserved[id]||0,n);
@@ -2797,53 +2814,56 @@ const WeeklyEnergy=(()=>{
    const daily={name:days[d],food:empty(),rotation:[],cooking:0,berry:0,skill:0,meals:0};
    const capacity=pot*(d===6?2:1);
    const options=state.filter(entry=>fits(entry,capacity));
-   for(let b=0;b<blocksPerDay;b++){
-    const team=[...fixed],projected={...inventory};
-    const blocksLeft=2-b%2;
-    for(const member of fixed)if(member)for(const id of ids)projected[id]+=member.food[id]*blocksLeft;
-    const used=new Set(fixed.filter(Boolean).map(member=>member.dex));
-    for(const [i,slot] of slots.entries()){
-     if(slot.mode!=='rotate')continue;
-     let best=null,bestScore=-Infinity;
-     for(const member of candidates){
-      if(used.has(member.dex))continue;
-      let score=0;
-      for(const entry of options){
-       const ratios=Object.entries(entry.recipe.ingredients).map(([id,n])=>Math.min(1,(projected[id]+member.food[id])/n));
-       const coverage=ratios.reduce((sum,r)=>sum+r,0)/ratios.length;
-       score=Math.max(score,coverage+Math.min(...ratios)*.25);
+   for(let hour=2;hour<=24;hour+=2){
+    if(hour%hours===0){
+     const team=[...fixed],projected={...inventory};
+     const start=hour-hours,nextMeal=(Math.floor(start/8)+1)*8;
+     const blocksLeft=Math.max(1,Math.floor((nextMeal-start)/hours));
+     for(const member of fixed)if(member)for(const id of ids)projected[id]+=member.food[id]*blocksLeft;
+     const used=new Set(fixed.filter(Boolean).map(member=>member.dex));
+     for(const [i,slot] of slots.entries()){
+      if(slot.mode!=='rotate')continue;
+      let best=null,bestScore=-Infinity;
+      for(const member of candidates){
+       if(used.has(member.dex))continue;
+       let score=0;
+       for(const entry of options){
+        const ratios=Object.entries(entry.recipe.ingredients).map(([id,n])=>Math.min(1,(projected[id]+member.food[id])/n));
+        const coverage=ratios.reduce((sum,r)=>sum+r,0)/ratios.length;
+        score=Math.max(score,coverage+Math.min(...ratios)*.25);
+       }
+       score+=member.berry*1e-9+member.food[extras[0]]*1e-8;
+       if(score>bestScore){best=member;bestScore=score;}
       }
-      score+=member.berry*1e-9+member.food[extras[0]]*1e-8;
-      if(score>bestScore){best=member;bestScore=score;}
+      if(best){
+       team[i]=best;used.add(best.dex);add(projected,best.food);
+      }
      }
-     if(best){
-      team[i]=best;used.add(best.dex);add(projected,best.food);
+     for(const member of team)if(member){
+      add(inventory,member.food);add(daily.food,member.food);
+      daily.berry+=member.berry;
+      const p=SleepLab.species[member.pokemon];
+      const otherBerries=team.reduce((sum,other)=>sum+(other&&other!==member?other.berryUnit:0),0);
+      const burst=p.effect==='burst'?member.activations*(p.burstSelf[1]*member.berryUnit+p.burstTeam[1]*otherBerries):0;
+      const energy=member.skill+burst;
+      daily.skill+=energy;
+      if(energy>0){
+       if(!skills.has(member.pokemon))skills.set(member.pokemon,{pokemon:member.pokemon,energy:0,activations:0});
+       const entry=skills.get(member.pokemon);
+       entry.energy+=energy;entry.activations+=member.activations;
+      }
      }
+     daily.rotation.push(team.map(member=>member?.pokemon||null));
     }
-    for(const member of team)if(member){
-     add(inventory,member.food);add(daily.food,member.food);
-     daily.berry+=member.berry;
-     const p=SleepLab.species[member.pokemon];
-     const otherBerries=team.reduce((sum,other)=>sum+(other&&other!==member?other.berryUnit:0),0);
-     const burst=p.effect==='burst'?member.activations*(p.burstSelf[1]*member.berryUnit+p.burstTeam[1]*otherBerries):0;
-     const energy=member.skill+burst;
-     daily.skill+=energy;
-     if(energy>0){
-      if(!skills.has(member.pokemon))skills.set(member.pokemon,{pokemon:member.pokemon,energy:0,activations:0});
-      const entry=skills.get(member.pokemon);
-      entry.energy+=energy;entry.activations+=member.activations;
-     }
-    }
-    daily.rotation.push(team.map(member=>member?.pokemon||null));
-    if(b%2===0)continue;
+    if(hour%8!==0)continue;
     const meal=options.filter(entry=>canCook(entry,capacity)).sort((a,b)=>mainEnergy(b)-mainEnergy(a)||a.count-b.count)[0];
     for(const [id,n] of Object.entries(meal?.recipe.ingredients||{}))inventory[id]=Math.max(0,inventory[id]-n);
-    const remainingMeals=21-(d*3+(b+1)/2);
+    const remainingMeals=21-(d*3+hour/8);
     const pantry={...inventory};
     const laterRecipes=[...state].sort((a,b)=>mainEnergy(b)-mainEnergy(a));
     // Protect meals that can already be made from current stock.
     for(let future=1;future<=remainingMeals;future++){
-     const futurePot=pot*((d*3+(b-1)/2+future)>=18?2:1);
+     const futurePot=pot*((d*3+hour/8-1+future)>=18?2:1);
      const planned=laterRecipes.find(entry=>fits(entry,futurePot)&&Object.entries(entry.recipe.ingredients).every(([id,n])=>pantry[id]>=n-1e-9));
      if(planned)for(const [id,n] of Object.entries(planned.recipe.ingredients))pantry[id]-=n;
     }
@@ -3098,7 +3118,7 @@ const WeeklyEnergy=(()=>{
   if(!list.children.length)list.textContent='なし';
   return list;
  }
- function renderResults(result){
+ function renderResults(result,hours){
   const summary=node('section',undefined,'panel weekly-panel');
   summary.append(node('h3','1週間の総エナジー'),node('strong',integer(Math.round(result.total)),'weekly-total'));
   summary.append(node('p','きのみ '+integer(Math.round(result.berry))+' ＋ スキル '+integer(Math.round(result.skill))+' ＋ 料理 '+integer(Math.round(result.cooking))));
@@ -3120,13 +3140,14 @@ const WeeklyEnergy=(()=>{
    recipePanel.append(row);
   }
   const schedule=node('section',undefined,'panel weekly-panel');
-  schedule.append(node('h3','日別の食材と編成（4時間枠）'));
+  schedule.append(node('h3','日別の食材と編成（'+hours+'時間ごとに回収・交代）'));
   for(const day of result.days){
    const detail=node('details',undefined,'weekly-details');
    detail.append(node('summary',day.name+'曜日 · '+day.meals+'食 · '+integer(Math.round(day.berry+day.skill+day.cooking))+' エナジー'),foodList(day.food));
    day.rotation.forEach((team,i)=>{
     const row=node('div',undefined,'weekly-schedule');
-    row.append(node('b',['04–08','08–12','12–16','16–20','20–24','00–04'][i]));
+    const start=(4+i*hours)%24,end=(4+(i+1)*hours)%24;
+    row.append(node('b',String(start).padStart(2,'0')+'–'+String(end||24).padStart(2,'0')));
     for(const id of team){
      const p=SleepLab.species[id];
      row.append(p?icon(p.image,p.name,28):node('span','—'));
@@ -3160,16 +3181,17 @@ const WeeklyEnergy=(()=>{
   if(useStock&&[...stock.values()].some(n=>!Number.isInteger(n)||n<0||n>9999)){status.textContent='備蓄数は0〜9999の整数で入力してください。';return;}
   const event=$('weeklyEvent').checked?$('weeklyMultiplier').valueAsNumber:1;
   if(!Number.isFinite(event)||event<1||event>10){status.textContent='イベント倍率は1〜10倍で入力してください。';return;}
+  const hours=Number($('weeklyTapHours').value);
   const result=WeeklyEnergy.simulate({slots,pool:rotating,recipes,categoryRecipes,stock:useStock?Object.fromEntries(stock):{},pot:Number(pot.value),
-   bonus:Number(bonus.value),event,favoriteBerries:WeeklyEnergy.favorites[field.value]||selectedBerries});
-  renderResults(result);
+   bonus:Number(bonus.value),event,hours,favoriteBerries:WeeklyEnergy.favorites[field.value]||selectedBerries});
+  renderResults(result,hours);
   if(!WeeklyEnergy.favorites[field.value]&&!selectedBerries.length)status.textContent='好物きのみ未指定のため、好物補正は適用していません。';
  };
  field.onchange=()=>{selectedBerries=[];clear();renderBerries();};
  category.onchange=()=>{clear();renderRecipes();};
  $('weeklyStock').onchange=()=>{$('weeklyStockSettings').hidden=!$('weeklyStock').checked;clear();};
  $('weeklyEvent').onchange=()=>{$('weeklyEventSettings').hidden=!$('weeklyEvent').checked;clear();};
- for(const control of [bonus,pot,$('weeklyMultiplier')])control.onchange=clear;
+ for(const control of [bonus,pot,$('weeklyMultiplier'),$('weeklyTapHours')])control.onchange=clear;
  let prepared=false;
  function prepare(){
   if(prepared)return;
