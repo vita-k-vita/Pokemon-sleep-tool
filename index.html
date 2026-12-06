@@ -365,6 +365,23 @@ main > [role="tablist"] { margin: 0 0 18px; }
 .compact-icon-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;padding:5px}
 .compact-icon-grid button,.compact-icon-grid .compact-pokemon-option{justify-content:center;align-items:center;min-height:39px;padding:3px;text-align:center;border-radius:5px}
 
+.weekly-team{align-items:stretch}
+.weekly-team>button{width:100%;gap:2px}
+.weekly-rotation-card{border-style:dashed!important}
+.weekly-card-roster{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:3px;width:100%}
+.weekly-member-tile{display:flex;flex-direction:column;align-items:center;line-height:1.1;min-width:0}
+.weekly-rotation-card .weekly-member-tile{border-top:1px solid var(--line);padding-top:2px}
+.weekly-team-foods{display:flex;justify-content:center;gap:0}
+.weekly-team .weekly-team-foods img{width:15px;height:15px}
+.weekly-food-matrix{gap:2px}
+.weekly-food-choice{padding-left:2px;line-height:1.2}
+.weekly-food-choice .weekly-icons{gap:1px}
+.weekly-food-choice .weekly-icons button{padding:1px;font-size:10px;min-height:23px}
+.weekly-food-choice img{width:16px;height:16px}
+.compact-large-icons{width:min(390px,calc(100vw - 20px))}
+.compact-large-icons .compact-icon-grid{grid-template-columns:repeat(5,minmax(0,1fr));max-height:min(58dvh,460px)}
+.compact-large-icons .compact-icon-grid button{min-height:48px}
+
 </style>
 </head>
 <body>
@@ -2855,7 +2872,7 @@ const WeeklyEnergy=(()=>{
    p.slots.slice(0,SleepLab.countFoodSlots(config.level)).forEach((choices,i)=>{
     const key='food'+(i+1),label='食材 Lv.'+[1,30,60][i];
     const group=node('div',undefined,'weekly-food-choice');
-    group.append(node('span',label,'help'));
+    group.append(node('span','Lv.'+[1,30,60][i],'help'));
     const buttons=node('div',undefined,'weekly-icons');
     buttons.setAttribute('role','group');buttons.setAttribute('aria-label',label);
     for(const food of choices){
@@ -2866,7 +2883,7 @@ const WeeklyEnergy=(()=>{
      button.onclick=()=>{
       config[key]=food.id;
       for(const candidate of buttons.children)candidate.setAttribute('aria-pressed',String(candidate===button));
-      clear();
+      clear();renderTeamCards();
      };
      buttons.append(button);
     }
@@ -2876,28 +2893,38 @@ const WeeklyEnergy=(()=>{
   }
   return form;
  }
- function renderTeam(){
+ function memberTile(member){
+  const p=SleepLab.species[member.pokemon];
+  const tile=node('span',undefined,'weekly-member-tile');
+  tile.append(icon(p.image,p.name,34),node('small','Lv.'+member.level));
+  const foods=node('span',undefined,'weekly-team-foods');
+  for(const food of SleepLab.foodSlots(member)){
+   const item=SleepLab.foods[food.id];
+   foods.append(icon(item.icon,foodLabel(food),15));
+  }
+  tile.append(foods);
+  return tile;
+ }
+ function renderTeamCards(){
   const team=$('weeklyTeam');
   team.replaceChildren(...slots.map((slot,i)=>{
    const button=node('button');button.type='button';button.dataset.weeklySlot=i;
    button.setAttribute('aria-pressed',String(i===active));
-   const p=slot.mode==='empty'?null:SleepLab.species[slot.pokemon];
-   button.append(node('small',(i+1)+' · '+({fixed:'固定',rotate:'交換',empty:'空き'})[slot.mode]));
-   button.append(p?icon(p.image,'',38):node('span','＋','weekly-placeholder'));
-   button.setAttribute('aria-label',(i+1)+'枠目 '+(p?.name||'未選択'));
-   if(p)button.append(node('small','Lv.'+slot.level));
+   const rotating=slot.mode==='rotate';
+   const members=slot.mode==='empty'?[]:[slot,...(rotating?pool.filter(entry=>entry.slot===i):[])].filter(member=>member.pokemon);
+   button.classList.toggle('weekly-rotation-card',rotating);
+   button.append(node('small',(i+1)+' · '+({fixed:'固定',rotate:'交換 ↻',empty:'空き'})[slot.mode]));
+   button.setAttribute('aria-label',(i+1)+'枠目 '+(members.map(member=>SleepLab.species[member.pokemon].name).join('、')||'未選択'));
+   const roster=node('span',undefined,'weekly-card-roster');
+   if(members.length)roster.append(...members.map(memberTile));
+   else roster.append(node('span','＋','weekly-placeholder'));
+   button.append(roster);
    button.onclick=()=>{active=i;renderTeam();team.querySelector('[data-weekly-slot="'+i+'"]').focus({preventScroll:true});};
-   const cell=node('div',undefined,'weekly-team-cell');cell.append(button);
-   if(slot.mode==='rotate'){
-    const candidates=node('div',undefined,'weekly-slot-candidates');
-    for(const member of pool.filter(entry=>entry.slot===i&&entry.pokemon)){
-     const candidate=SleepLab.species[member.pokemon];
-     candidates.append(icon(candidate.image,candidate.name,23));
-    }
-    cell.append(candidates);
-   }
-   return cell;
+   return button;
   }));
+ }
+ function renderTeam(){
+  renderTeamCards();
   $('weeklyMember').replaceChildren(editor(slots[active],'weeklySlot',()=>{clear();renderTeam();},true));
   renderPool();
  }
@@ -3130,6 +3157,7 @@ async function identifyPortrait(canvas,lines){
   anchor=select.nextElementSibling;
   const label=labelFor(select);
   dialog.setAttribute('aria-label',label);
+  dialog.classList.toggle('compact-large-icons',select.hasAttribute('data-icon-only'));
   const title=document.createElement('strong');title.textContent=label;
   const close=document.createElement('button');close.type='button';close.textContent='閉じる';
   close.addEventListener('click',()=>dialog.close());
@@ -3144,7 +3172,7 @@ async function identifyPortrait(canvas,lines){
     const pokemon=SleepLab.species[item.value];
     if(pokemon?.image){
      const icon=document.createElement('img');
-     icon.src=pokemon.image;icon.alt='';icon.width=26;icon.height=26;icon.loading='lazy';icon.decoding='async';
+     icon.src=pokemon.image;icon.alt='';icon.width=iconsOnly?42:26;icon.height=iconsOnly?42:26;icon.loading='lazy';icon.decoding='async';
      choice.className='compact-pokemon-option';choice.append(icon);
     }
    }
