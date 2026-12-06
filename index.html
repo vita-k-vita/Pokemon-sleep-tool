@@ -250,6 +250,20 @@ main > [role="tablist"] { margin: 0 0 18px; }
 .compact-specialty-filter{grid-row:2;grid-column:1/-1;width:100%;min-height:32px;padding:3px 6px;font-size:12px}
 .compact-icon-grid button[hidden]{display:none}
 
+@media(max-width:760px){
+ #expectationPanel .config{padding:8px}
+ #expectationPanel .config .divider{margin:5px 0}
+ #expectationPanel .config h3{margin:4px 0;line-height:1.3}
+ #expectationPanel .config .upload-box{padding:5px 7px}
+ #expectationPanel .config .ranking-pokemon-fields .field,#expectationPanel .config .ranking-base-fields .field{margin-bottom:2px}
+ #expectationPanel .config .ranking-conditions{margin:2px 0}
+ #expectationPanel .config .help,#expectationPanel .config .specialty-hint{margin-block:2px;line-height:1.25}
+ #expectationPanel .config>.field:not(.food-slot){margin-bottom:4px}
+ #expectationPanel .config .sub-fields{gap:3px}
+ #expectationPanel .config .sub-fields select,#expectationPanel .config .nature-trigger{min-height:32px}
+ #expectationPanel .config>details:not(.upload-box){padding:3px 0}
+}
+
 .party-heading { margin-bottom: 14px; }
 .party-layout { display: grid; grid-template-columns: minmax(0, 390px) minmax(0, 1fr); gap: 14px; align-items: start; }
 .party-inputs, .party-results { padding: 16px; }
@@ -473,6 +487,8 @@ main > [role="tablist"] { margin: 0 0 18px; }
 
 @media(max-width:370px){.compact-large-icons .compact-icon-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 
+.weekly-recipe-bonus{display:inline-block;margin-inline-start:3px;color:var(--teal);font-size:10px;white-space:nowrap}
+
 </style>
 </head>
 <body>
@@ -482,7 +498,7 @@ main > [role="tablist"] { margin: 0 0 18px; }
 <div class="tabs" role="tablist" aria-label="機能切り替え"><button id="expectationTab" role="tab" aria-selected="true" aria-controls="expectationPanel">期待値ランキング</button><button id="candyTab" role="tab" aria-selected="false" aria-controls="candyPanel" tabindex="-1">必要アメ計算</button><button id="recipeTab" role="tab" aria-selected="false" aria-controls="recipePanel" tabindex="-1">レシピ食材計算</button><button id="partyTab" type="button" role="tab" aria-selected="false" aria-controls="partyPanel" tabindex="-1">パーティ料理計算</button><button id="fieldTab" role="tab" aria-selected="false" aria-controls="fieldPanel" tabindex="-1">フィールド別出現一覧</button><button id="dexTab" type="button" role="tab" aria-selected="false" aria-controls="dexPanel" tabindex="-1">ポケモン図鑑</button><button id="weeklyTab" type="button" role="tab" aria-selected="false" aria-controls="weeklyPanel" tabindex="-1">週間エナジー</button></div><section id="expectationPanel" role="tabpanel" aria-labelledby="expectationTab"><div class="layout">
 <aside class="panel config"><details class="upload-box" id="uploadPanel"><summary>▧ 画像から個体を入力</summary><section aria-label="画像から個体を入力" style="padding-top:12px"><label for="imageFile">おてつだい能力画面のスクリーンショット</label><input id="imageFile" type="file" accept="image/png,image/jpeg,image/webp"><p class="help">画像を選ぶと読取結果を自動反映します。画像は外部に送信しません。OCRエンジン取得時のみ通信が必要です。</p><p id="importStatus" class="help" role="status">対応：収録ポケモン全種（日本語の能力画面）</p><img id="imagePreview" hidden alt="読み取り対象のスクリーンショット" style="width:100%;max-height:180px;object-fit:contain;margin-top:10px"><div id="evolutionPicker" hidden><label for="evolutionTarget">分岐進化の計算先</label><select id="evolutionTarget"></select><button id="applyEvolution" type="button" class="button">この進化先で反映</button></div><ul id="importReport" class="import-report"></ul><details style="padding:8px 0"><summary>読み取った文字を見る</summary><textarea id="ocrText" readonly aria-label="OCRの読取文字" style="width:100%;height:140px;font-size:11px;margin-top:8px"></textarea></details><p class="help">文字の誤認識があります。未読取項目は結果に明記します。食材は個数と見えているアイコンから候補を判定します。曖昧な枠は手動で確認してください。入力済みの比較レベルは維持します。</p></section></details><hr class="divider">
 <div class="section-title"><h2><span class="step">01</span>比較する条件</h2><span class="tag">LOCAL</span></div>
-<div class="ranking-pokemon-fields"><div class="field"><label for="pokemonSearch">ポケモン名で検索</label><input type="search" id="pokemonSearch" placeholder="例：じば、リザ、ﾋﾟｶ" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="pokemonSuggestions" autocomplete="off"><div id="pokemonSuggestions" role="listbox" aria-label="ポケモン検索候補" hidden></div><p id="catalogCount" class="help"></p></div><div class="field"><label for="pokemon">ポケモン</label><select id="pokemon" data-pokemon-icons data-icon-only data-selected-name></select><p id="dataQuality" class="error" hidden></p></div></div>
+<div class="ranking-pokemon-fields"><div class="field"><label for="pokemonSearch">ポケモン名で検索</label><input type="search" id="pokemonSearch" placeholder="例：じば、リザ、ﾋﾟｶ" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="pokemonSuggestions" autocomplete="off"><div id="pokemonSuggestions" role="listbox" aria-label="ポケモン検索候補" hidden></div></div><div class="field"><label for="pokemon">ポケモン</label><select id="pokemon" data-pokemon-icons data-icon-only data-selected-name></select><p id="dataQuality" class="error" hidden></p></div></div>
 <div class="ranking-base-fields"><div class="field"><label for="level">レベル</label><div class="level-controls"><input id="level" type="number" min="1" max="70" step="1" value="60" inputmode="numeric" required><select id="levelPreset" aria-label="レベルの候補"><option value="">候補</option><option value="25">Lv.25</option><option value="30">Lv.30</option><option value="60" selected>Lv.60</option><option value="70">Lv.70</option></select></div></div><div class="field"><label for="mainLevel">スキル基礎Lv.</label><select id="mainLevel"></select></div>
 <div class="field"><label for="collectionHours">回収間隔</label><select id="collectionHours"><option value="4">4時間ごと</option><option value="6">6時間ごと</option></select></div></div>
 <p id="mainHelp" class="help" style="margin-top:-8px">食材ゲットS。基礎Lv.は進化・たねによる分。サブスキルのLv.アップは自動加算（上限7）。</p>
@@ -823,7 +839,7 @@ function rebuildPokemonOptions(){
   .filter(([id])=>!query||ids.has(id)||id===state.pokemon)
   .sort(([,a],[,b])=>Number(a.dex)-Number(b.dex)||a.name.localeCompare(b.name,'ja'));
  $('pokemon').replaceChildren(...entries.map(([id,p])=>option(id,'No.'+p.dex+' '+p.name+(p.provisional?'（暫定）':'')+(query&&!ids.has(id)?'［選択中］':''))));
- $('pokemon').value=state.pokemon;$('catalogCount').textContent='収録 '+CATALOG.meta.count+'種・フォーム'+(query?' / 一致 '+results.length+'件':'');renderSuggestions();
+ $('pokemon').value=state.pokemon;renderSuggestions();
 }
 $('pokemonSearch').addEventListener('input',rebuildPokemonOptions);
 $('pokemonSearch').addEventListener('focus',renderSuggestions);
@@ -3105,7 +3121,12 @@ const WeeklyEnergy=(()=>{
     item.append(icon(food.icon,food.name,16),node('b',String(count)));
     ingredients.append(item);
    }
-   label.append(check,icon(recipe.image,''),node('span',recipe.name,'weekly-recipe-name'),ingredients);
+   const name=node('span',recipe.name,'weekly-recipe-name');
+   const ratio=node('small','×'+recipe.bonus.toFixed(2),'weekly-recipe-bonus');
+   ratio.setAttribute('aria-label','食材数ボーナス '+recipe.bonus.toFixed(2)+'倍');
+   ratio.title='食材数ボーナス';
+   name.append(ratio);
+   label.append(check,icon(recipe.image,''),name,ingredients);
    row.append(label,start);return row;
   }));
  }
