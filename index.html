@@ -349,6 +349,9 @@ main > [role="tablist"] { margin: 0 0 18px; }
  .weekly-meal-result{flex-wrap:wrap}.weekly-meal-result span{font-size:11px}
 }
 
+.weekly-food-choice .weekly-icons button{display:inline-flex;align-items:center;gap:1px;font-size:11px}
+.weekly-pool-row>img{float:right;margin:3px 0 3px 5px}
+
 </style>
 </head>
 <body>
@@ -486,10 +489,10 @@ main > [role="tablist"] { margin: 0 0 18px; }
  </div>
  <div id="weeklyResults"></div>
  <details class="panel weekly-panel"><summary>試算条件と出典</summary>
-  <p>月曜04:00から7日間。4時間ごとに回収・交代、各日12:00・20:00・翌04:00直前に調理するモデルです。げんき80%、性格・サブスキル補正なし、スキルLv.1。直接エナジーに換算できるスキルのみ加算し、食材・鍋・回復・料理チャンスなどのスキル効果、食材バッグ上限、EX固有効果は省略します。</p>
+  <p>月曜04:00から7日間。4時間ごとに回収・交代、各日12:00・20:00・翌04:00直前に調理するモデルです。げんき80%、性格・サブスキル補正なし、スキルLv.1。エナジーチャージ等と、対応済みのきのみバーストの基本効果を加算します。食材・鍋・回復・料理チャンスなどのスキル効果、ばけのかわの大成功、食材バッグ上限、EX固有効果は省略します。</p>
   <p>交換候補は、次の調理に向けて選択レシピの食材充足率が高くなるよう各枠で選びます。調理時は作れる選択レシピのうちレシピ部分のエナジーが高いものを優先します。作れない回はスキップ。鍋の空きには、あとで作れる分と次の1食の必要食材を優先して残し、基礎エナジーの高い余剰食材を入れます。</p>
   <p>日曜は鍋2倍。大成功は月〜土が10%で2倍、日曜が30%で3倍。期待エナジーを毎食レシピ経験値に加算し、開始レベルの途中経験値は0として、次の調理からレベル上昇を反映します。</p>
-  <a href="https://wikiwiki.jp/poke_sleep/料理#recipe_level" target="_blank" rel="noopener">料理とレシピ経験値の検証</a> · <a href="https://game8.jp/pokemonsleep/542465" target="_blank" rel="noopener">フィールド別の好物きのみ</a>
+  <a href="https://wikiwiki.jp/poke_sleep/料理#recipe_level" target="_blank" rel="noopener">料理とレシピ経験値の検証</a> · <a href="https://game8.jp/pokemonsleep/542465" target="_blank" rel="noopener">フィールド別の好物きのみ</a> · <a href="https://game8.jp/pokemonsleep/543404" target="_blank" rel="noopener">鍋の拡張段階</a>
  </details>
 </section>
 <section id="partyPanel" role="tabpanel" aria-labelledby="partyTab" hidden>
@@ -2685,7 +2688,8 @@ const WeeklyEnergy=(()=>{
   const result=SleepLab.calculate({...SleepLab.defaults,...config,collectionHours:hours,fieldBonus:bonus,
    berryFavorite:preferred.includes(p.berry),mainLevel:1,baseTime:p.time,baseIng:p.ing,baseSkill:p.skill},0,[]);
   return {...config,dex:p.dex,food:Object.fromEntries(ids.map(id=>[id,result[id]/blocksPerDay])),
-   berry:result.berryEnergy/blocksPerDay,skill:p.effect==='burst'?0:result.skillEnergy/blocksPerDay};
+   berry:result.berryEnergy/blocksPerDay,skill:(result.skillEnergy-result.burstEnergy)/blocksPerDay,
+   activations:result.skill/blocksPerDay,berryUnit:result.berryUnit*(preferred.includes(p.berry)?2:1)*(1+bonus/100)};
  }
 
  function simulate({slots,pool,recipes,stock,pot,bonus,event,favoriteBerries}){
@@ -2693,7 +2697,7 @@ const WeeklyEnergy=(()=>{
   const state=recipes.map(({recipe,level})=>({recipe,start:level,level,xp:levels[level-1][2],count:0,energy:0}));
   const fixed=slots.map(slot=>slot.mode==='fixed'&&slot.pokemon?production(slot,bonus,favoriteBerries):null);
   const candidates=pool.map(member=>production(member,bonus,favoriteBerries));
-  const output=[];
+  const output=[],skills=new Map();
   const reserved={};
   for(const {recipe} of state)for(const [id,n] of Object.entries(recipe.ingredients))reserved[id]=Math.max(reserved[id]||0,n);
   const mainEnergy=entry=>Math.round(entry.recipe.levelOneEnergy*(100+levels[entry.level-1][1])/100);
@@ -2730,7 +2734,17 @@ const WeeklyEnergy=(()=>{
     }
     for(const member of team)if(member){
      add(inventory,member.food);add(daily.food,member.food);
-     daily.berry+=member.berry;daily.skill+=member.skill;
+     daily.berry+=member.berry;
+     const p=SleepLab.species[member.pokemon];
+     const otherBerries=team.reduce((sum,other)=>sum+(other&&other!==member?other.berryUnit:0),0);
+     const burst=p.effect==='burst'?member.activations*(p.burstSelf[1]*member.berryUnit+p.burstTeam[1]*otherBerries):0;
+     const energy=member.skill+burst;
+     daily.skill+=energy;
+     if(energy>0){
+      if(!skills.has(member.pokemon))skills.set(member.pokemon,{pokemon:member.pokemon,energy:0,activations:0});
+      const entry=skills.get(member.pokemon);
+      entry.energy+=energy;entry.activations+=member.activations;
+     }
     }
     daily.rotation.push(team.map(member=>member?.pokemon||null));
     if(b%2===0)continue;
@@ -2762,7 +2776,7 @@ const WeeklyEnergy=(()=>{
    }
    cooking+=daily.cooking;berry+=daily.berry;skill+=daily.skill;output.push(daily);
   }
-  return {total:berry+skill+cooking,berry,skill,cooking,missed,recipes:state,days:output,inventory};
+  return {total:berry+skill+cooking,berry,skill,cooking,missed,skills:[...skills.values()].sort((a,b)=>b.energy-a.energy),recipes:state,days:output,inventory};
  }
  return {simulate,favorites,levels};
 })();
@@ -2780,7 +2794,7 @@ const WeeklyEnergy=(()=>{
   container.append(title,control);host.append(container);
  };
  const ids=Object.keys(SleepLab.foods);
- const species=Object.entries(SleepLab.species).sort(([,a],[,b])=>a.name.localeCompare(b.name,'ja'));
+ const species=Object.entries(SleepLab.species).sort(([,a],[,b])=>Number(a.dex)-Number(b.dex)||a.name.localeCompare(b.name,'ja'));
  const slots=Array.from({length:5},(_,i)=>({mode:i<3?'fixed':'rotate',pokemon:'',level:60}));
  const pool=[],recipeLevels=new Map(),stock=new Map();
  let active=0;
@@ -2789,7 +2803,7 @@ const WeeklyEnergy=(()=>{
  const clear=()=>{results.replaceChildren();status.textContent='';};
  for(const f of FIELD_DATA.fields)field.add(option(f.id,f.name));
  for(let n=0;n<=100;n++)bonus.add(option(n,n+'%'));
- for(let n=15;n<=200;n++)pot.add(option(n,n+'個'));
+ for(const n of [21,23,25,27,29,31,...Array.from({length:19},(_,i)=>33+i*3)])pot.add(option(n,n+'個'));
  pot.value='69';
 
  function icon(src,alt,size=26){
@@ -2813,7 +2827,7 @@ const WeeklyEnergy=(()=>{
   if(config.mode==='empty')return form;
   const pokemon=node('select');pokemon.id=prefix+'Pokemon';pokemon.dataset.pokemonIcons='';
   pokemon.add(option('','選択なし'));
-  for(const [id,p] of species)pokemon.add(option(id,p.name));
+  for(const [id,p] of species)pokemon.add(option(id,'No.'+p.dex+' '+p.name));
   pokemon.value=config.pokemon;
   pokemon.onchange=()=>{changeSpecies(config,pokemon.value);onUpdate();};
   attach(form,'ポケモン',pokemon);
@@ -2825,11 +2839,24 @@ const WeeklyEnergy=(()=>{
   const p=SleepLab.species[config.pokemon];
   if(p){
    p.slots.slice(0,SleepLab.countFoodSlots(config.level)).forEach((choices,i)=>{
-    const key='food'+(i+1),select=node('select');select.id=prefix+key;
-    for(const food of choices)select.add(option(food.id,foodLabel(food)));
-    select.value=config[key];
-    select.onchange=()=>{config[key]=select.value;clear();};
-    attach(form,'食材 Lv.'+[1,30,60][i],select);
+    const key='food'+(i+1),label='食材 Lv.'+[1,30,60][i];
+    const group=node('div',undefined,'weekly-food-choice');
+    group.append(node('span',label,'help'));
+    const buttons=node('div',undefined,'weekly-icons');
+    buttons.setAttribute('role','group');buttons.setAttribute('aria-label',label);
+    for(const food of choices){
+     const button=node('button');button.type='button';
+     button.setAttribute('aria-pressed',String(config[key]===food.id));
+     button.setAttribute('aria-label',foodLabel(food));button.title=foodLabel(food);
+     button.append(icon(SleepLab.foods[food.id].icon,'',24),node('span','×'+food.count));
+     button.onclick=()=>{
+      config[key]=food.id;
+      for(const candidate of buttons.children)candidate.setAttribute('aria-pressed',String(candidate===button));
+      clear();
+     };
+     buttons.append(button);
+    }
+    group.append(buttons);form.append(group);
    });
   }
   return form;
@@ -2852,6 +2879,8 @@ const WeeklyEnergy=(()=>{
  function renderPool(){
   $('weeklyPool').replaceChildren(...pool.map((member,i)=>{
    const row=node('div',undefined,'weekly-pool-row');
+   const p=SleepLab.species[member.pokemon];
+   if(p)row.append(icon(p.image,p.name,40));
    row.append(editor(member,'weeklyPool'+i,()=>{clear();renderPool();},false));
    const remove=node('button','削除','button');remove.type='button';
    remove.onclick=()=>{pool.splice(i,1);clear();renderPool();};
@@ -2921,7 +2950,7 @@ const WeeklyEnergy=(()=>{
  function renderResults(result){
   const summary=node('section',undefined,'panel weekly-panel');
   summary.append(node('h3','1週間の総エナジー'),node('strong',integer(Math.round(result.total)),'weekly-total'));
-  summary.append(node('p','きのみ '+integer(Math.round(result.berry))+' ＋ 直接スキル '+integer(Math.round(result.skill))+' ＋ 料理 '+integer(Math.round(result.cooking))));
+  summary.append(node('p','きのみ '+integer(Math.round(result.berry))+' ＋ スキル '+integer(Math.round(result.skill))+' ＋ 料理 '+integer(Math.round(result.cooking))));
   summary.append(node('p',(21-result.missed)+'食 / 21回 · 見送り '+result.missed+'回','help'));
   const avg=Object.fromEntries(ids.map(id=>[id,result.days.reduce((sum,day)=>sum+day.food[id],0)/7]));
   summary.append(node('h4','1日あたりの食材（週間平均）'),foodList(avg),node('h4','週末の残り食材'),foodList(result.inventory));
@@ -2950,7 +2979,17 @@ const WeeklyEnergy=(()=>{
    });
    schedule.append(detail);
   }
-  results.replaceChildren(summary,recipePanel,schedule);
+  const skillPanel=node('section',undefined,'panel weekly-panel');
+  skillPanel.append(node('h3','スキル由来のエナジー内訳'));
+  for(const entry of result.skills){
+   const p=SleepLab.species[entry.pokemon];
+   const row=node('div',undefined,'weekly-meal-result');
+   row.append(icon(p.image,'',34),node('strong',p.name),node('span',p.skillName),
+    node('span',fmt(entry.activations)+'回（期待値）'),node('strong',integer(Math.round(entry.energy))+' エナジー'));
+   skillPanel.append(row);
+  }
+  if(!result.skills.length)skillPanel.append(node('p','エナジーに加算できるスキルはありません。','help'));
+  results.replaceChildren(summary,skillPanel,recipePanel,schedule);
  }
  $('weeklyRun').onclick=()=>{
   clear();
