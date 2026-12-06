@@ -243,8 +243,12 @@ main > [role="tablist"] { margin: 0 0 18px; }
  .ranking-food-layout .food-slot+.food-slot{border-left:1px solid var(--line)}
  .ranking-food-layout .food-slot .food-choices{gap:2px}
  .ranking-food-layout .food-slot .food-choice,.ranking-food-layout .food-slot .food-choice.active{min-width:0;min-height:28px;padding:2px;border-width:1px;font-size:10px;gap:1px}
- .ranking-food-layout .food-slot .food-choice .food-icon{width:16px;height:16px}
+ .ranking-food-layout .food-slot .food-choice .food-icon{width:22px;height:22px}
 }
+
+.compact-select-heading:has(.compact-specialty-filter){display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 8px}
+.compact-specialty-filter{grid-row:2;grid-column:1/-1;width:100%;min-height:32px;padding:3px 6px;font-size:12px}
+.compact-icon-grid button[hidden]{display:none}
 
 .party-heading { margin-bottom: 14px; }
 .party-layout { display: grid; grid-template-columns: minmax(0, 390px) minmax(0, 1fr); gap: 14px; align-items: start; }
@@ -3310,6 +3314,7 @@ async function identifyPortrait(canvas,lines){
     if(pokemon?.image){
      const icon=document.createElement('img');
      icon.src=pokemon.image;icon.alt='';icon.width=iconsOnly?52:26;icon.height=iconsOnly?52:26;icon.loading='lazy';icon.decoding='async';
+     choice.dataset.specialty=pokemon.specialty;
      choice.className='compact-pokemon-option';choice.append(icon);
     }
    }
@@ -3329,11 +3334,27 @@ async function identifyPortrait(canvas,lines){
    });
    choices.append(choice);
   }
+  if(iconsOnly){
+   const filter=document.createElement('select');
+   filter.dataset.compactNative='';
+   filter.className='compact-specialty-filter';
+   filter.setAttribute('aria-label','得意ジャンル');
+   filter.add(new Option('すべての得意ジャンル',''));
+   for(const [value,name] of Object.entries(specialtyNames))filter.add(new Option(name+'とくい',value));
+   filter.addEventListener('change',()=>{
+    const specialty=filter.value;
+    for(const item of choices.children){
+     item.hidden=Boolean(specialty&&item.dataset.specialty&&item.dataset.specialty!==specialty&&item.dataset.specialty!=='all');
+    }
+    choices.scrollTop=0;
+   });
+   heading.prepend(filter);
+  }
   list.replaceChildren(heading,choices);dialog.showModal();
   const selected=choices.querySelector('[aria-current]');
   if(selected){selected.focus({preventScroll:true});choices.scrollTop=selected.offsetTop-choices.offsetTop;}
  }
- const selectors='select:not([multiple])';
+ const selectors='select:not([multiple]):not([data-compact-native])';
  function enhance(select){
   if(!select.isConnected||select.parentElement.classList.contains('compact-select-control'))return;
   const wrapper=document.createElement('span');
