@@ -424,6 +424,23 @@ main > [role="tablist"] { margin: 0 0 18px; }
  .weekly-editor .compact-select-trigger img{width:19px;height:19px}
 }
 
+.weekly-food-editor .weekly-food-matrix{width:min(100%,420px);gap:6px;padding:8px}
+.weekly-food-editor .weekly-food-choice .weekly-icons button{min-height:36px;padding:3px;font-size:13px}
+.weekly-food-editor .weekly-food-choice img{width:28px;height:28px}
+.weekly-recipe-option label{display:grid;grid-template-columns:auto 23px minmax(0,1fr) auto}
+.weekly-recipe-option label>img{width:23px;height:23px}
+.weekly-recipe-ingredients{display:flex;gap:2px;align-items:center}
+.weekly-recipe-ingredients>span{display:flex;align-items:center;gap:0;white-space:nowrap;font-size:10px}
+.weekly-recipe-option .compact-select-control{width:59px;flex:0 0 59px}
+.weekly-recipe-option select{width:100%;max-width:59px}
+@media(max-width:380px){
+ .weekly-recipe-ingredients img{width:13px;height:13px}
+ .weekly-recipe-ingredients>span{font-size:9px}
+ .weekly-recipe-option label{gap:2px;grid-template-columns:auto 19px minmax(0,1fr) auto}
+ .weekly-recipe-option label>img{width:19px;height:19px}
+ .weekly-recipe-name{overflow-wrap:anywhere}
+}
+
 </style>
 </head>
 <body>
@@ -536,7 +553,6 @@ main > [role="tablist"] { margin: 0 0 18px; }
   <h3>パーティ</h3>
   <div id="weeklyTeam" class="weekly-team"></div>
   <div id="weeklyMember"></div>
-  <button type="button" class="button" id="weeklyCopy">パーティ料理計算から取り込む</button>
   <details id="weeklyPoolSettings" class="weekly-details" hidden><summary>交換グループの候補を編集</summary>
    <p class="help">交換枠をタップして共通の候補を追加します。4時間ごとに、候補から交換枠の数だけ選びます。</p>
    <div id="weeklyPool"></div><button type="button" class="button" id="weeklyAddPool">候補を追加</button>
@@ -562,7 +578,7 @@ main > [role="tablist"] { margin: 0 0 18px; }
  <div id="weeklyResults"></div>
  <details class="panel weekly-panel"><summary>試算条件と出典</summary>
   <p>月曜04:00から7日間。4時間ごとに回収・交代、各日12:00・20:00・翌04:00直前に調理するモデルです。げんき80%、性格・サブスキル補正なし、スキルLv.1。エナジーチャージ等と、対応済みのきのみバーストの基本効果を加算します。食材・鍋・回復・料理チャンスなどのスキル効果、ばけのかわの大成功、食材バッグ上限、EX固有効果は省略します。</p>
-  <p>交換候補は、次の調理に向けて選択レシピの食材充足率が高くなるよう各枠で選びます。調理時は作れる選択レシピのうちレシピ部分のエナジーが高いものを優先します。作れない回はスキップ。鍋の空きには、あとで作れる分と次の1食の必要食材を優先して残し、基礎エナジーの高い余剰食材を入れます。</p>
+  <p>交換候補は、次の調理に向けて選択レシピの食材充足率が高くなるよう各枠で選びます。調理時は作れる選択レシピのうちレシピ部分のエナジーが高いものを優先します。選択レシピが作れない回は、余剰食材でごちゃまぜ料理を作ります。余剰がなければ在庫から1個使い、食材がない回だけ見送ります。ごちゃまぜにはレシピ経験値が付きません。鍋の空きには、あとで作れる分と次の1食の必要食材を優先して残し、基礎エナジーの高い余剰食材を入れます。</p>
   <p>日曜は鍋2倍。大成功は月〜土が10%で2倍、日曜が30%で3倍。期待エナジーを毎食レシピ経験値に加算し、開始レベルの途中経験値は0として、次の調理からレベル上昇を反映します。</p>
   <a href="https://wikiwiki.jp/poke_sleep/料理#recipe_level" target="_blank" rel="noopener">料理とレシピ経験値の検証</a> · <a href="https://game8.jp/pokemonsleep/542465" target="_blank" rel="noopener">フィールド別の好物きのみ</a> · <a href="https://game8.jp/pokemonsleep/543404" target="_blank" rel="noopener">鍋の拡張段階</a>
  </details>
@@ -2764,12 +2780,12 @@ const WeeklyEnergy=(()=>{
    activations:result.skill/blocksPerDay,berryUnit:result.berryUnit*(preferred.includes(p.berry)?2:1)*(1+bonus/100)};
  }
 
- function simulate({slots,pool,recipes,stock,pot,bonus,event,favoriteBerries}){
+ function simulate({slots,pool,recipes,categoryRecipes=recipes.map(entry=>entry.recipe),stock,pot,bonus,event,favoriteBerries}){
   const inventory={...empty(),...stock};
   const state=recipes.map(({recipe,level})=>({recipe,start:level,level,xp:levels[level-1][2],count:0,energy:0}));
   const fixed=slots.map(slot=>slot.mode==='fixed'&&slot.pokemon?production(slot,bonus,favoriteBerries):null);
   const candidates=pool.map(member=>production(member,bonus,favoriteBerries));
-  const output=[],skills=new Map();
+  const output=[],skills=new Map(),mixed={count:0,energy:0};
   const reserved={};
   for(const {recipe} of state)for(const [id,n] of Object.entries(recipe.ingredients))reserved[id]=Math.max(reserved[id]||0,n);
   const mainEnergy=entry=>Math.round(entry.recipe.levelOneEnergy*(100+levels[entry.level-1][1])/100);
@@ -2821,8 +2837,7 @@ const WeeklyEnergy=(()=>{
     daily.rotation.push(team.map(member=>member?.pokemon||null));
     if(b%2===0)continue;
     const meal=options.filter(entry=>canCook(entry,capacity)).sort((a,b)=>mainEnergy(b)-mainEnergy(a)||a.count-b.count)[0];
-    if(!meal){missed++;continue;}
-    for(const [id,n] of Object.entries(meal.recipe.ingredients))inventory[id]=Math.max(0,inventory[id]-n);
+    for(const [id,n] of Object.entries(meal?.recipe.ingredients||{}))inventory[id]=Math.max(0,inventory[id]-n);
     const remainingMeals=21-(d*3+(b+1)/2);
     const pantry={...inventory};
     const laterRecipes=[...state].sort((a,b)=>mainEnergy(b)-mainEnergy(a));
@@ -2832,23 +2847,41 @@ const WeeklyEnergy=(()=>{
      const planned=laterRecipes.find(entry=>fits(entry,futurePot)&&Object.entries(entry.recipe.ingredients).every(([id,n])=>pantry[id]>=n-1e-9));
      if(planned)for(const [id,n] of Object.entries(planned.recipe.ingredients))pantry[id]-=n;
     }
-    let spaces=capacity-meal.recipe.total,additional=0;
+    let spaces=capacity-(meal?.recipe.total||0),additional=0;
+    const mixedFood=empty();
     for(const id of extras){
      const reserve=remainingMeals?Math.max(reserved[id]||0,inventory[id]-pantry[id]):0;
-     const quantity=Math.min(spaces,Math.max(0,Math.floor(inventory[id]-reserve+1e-9)));
+     let quantity=Math.min(spaces,Math.max(0,Math.floor(inventory[id]-reserve+1e-9)));
+     if(!meal){
+      for(const recipe of categoryRecipes){
+       if(recipe.ingredients[id]===undefined)continue;
+       if(Object.entries(recipe.ingredients).every(([food,n])=>food===id||mixedFood[food]>=n)){
+        quantity=Math.min(quantity,Math.max(0,recipe.ingredients[id]-1));
+       }
+      }
+      mixedFood[id]=quantity;
+     }
      inventory[id]=Math.max(0,inventory[id]-quantity);spaces-=quantity;
      additional+=quantity*SleepLab.foods[id].value;
     }
-    const normal=(mainEnergy(meal)+additional)*(1+bonus/100)*event;
+    if(!meal&&!additional){
+     const available=extras.findLast(id=>inventory[id]>=1-1e-9);
+     if(!available){missed++;continue;}
+     inventory[available]=Math.max(0,inventory[available]-1);
+     additional=SleepLab.foods[available].value;
+    }
+    const normal=((meal?mainEnergy(meal):0)+additional)*(1+bonus/100)*event;
     const probability=d===6?.3:.1;
     const energy=(1-probability)*Math.floor(normal)+probability*Math.floor(normal*(d===6?3:2));
-    meal.xp+=energy;meal.count++;meal.energy+=energy;
-    while(meal.level<levels.length&&meal.xp>=levels[meal.level][2])meal.level++;
+    if(meal){
+     meal.xp+=energy;meal.count++;meal.energy+=energy;
+     while(meal.level<levels.length&&meal.xp>=levels[meal.level][2])meal.level++;
+    }else{mixed.count++;mixed.energy+=energy;}
     daily.cooking+=energy;daily.meals++;
    }
    cooking+=daily.cooking;berry+=daily.berry;skill+=daily.skill;output.push(daily);
   }
-  return {total:berry+skill+cooking,berry,skill,cooking,missed,skills:[...skills.values()].sort((a,b)=>b.energy-a.energy),recipes:state,days:output,inventory};
+  return {total:berry+skill+cooking,berry,skill,cooking,missed,mixed,skills:[...skills.values()].sort((a,b)=>b.energy-a.energy),recipes:state,days:output,inventory};
  }
  return {simulate,favorites,levels};
 })();
@@ -3006,14 +3039,6 @@ const WeeklyEnergy=(()=>{
   }));
  }
  $('weeklyAddPool').onclick=()=>{pool.push({pokemon:'',level:30});renderPool();clear();};
- $('weeklyCopy').onclick=()=>{
-  if(!partyRoster.some(member=>member.pokemon)){status.textContent='パーティ料理計算にポケモンを登録してください。';return;}
-  slots.forEach((slot,i)=>{
-   const member=partyRoster[i];
-   Object.assign(slot,member?.pokemon?{...member,mode:'fixed',level:member.level||30}:{mode:'empty',pokemon:'',level:30});
-  });
-  clear();renderTeam();
- };
  let selectedBerries=[];
  function renderBerries(){
   const known=WeeklyEnergy.favorites[field.value];
@@ -3038,7 +3063,15 @@ const WeeklyEnergy=(()=>{
    start.value=recipeLevels.get(recipe.id)||1;start.disabled=!check.checked;
    check.onchange=()=>{if(check.checked)recipeLevels.set(recipe.id,Number(start.value));else recipeLevels.delete(recipe.id);start.disabled=!check.checked;clear();};
    start.onchange=()=>{recipeLevels.set(recipe.id,Number(start.value));clear();};
-   label.append(check,icon(recipe.image,''),node('span',recipe.name));row.append(label,start);return row;
+   const ingredients=node('span',undefined,'weekly-recipe-ingredients');
+   for(const [id,count] of Object.entries(recipe.ingredients)){
+    const item=node('span');
+    const food=SleepLab.foods[id];
+    item.append(icon(food.icon,food.name,16),node('b',String(count)));
+    ingredients.append(item);
+   }
+   label.append(check,icon(recipe.image,''),node('span',recipe.name,'weekly-recipe-name'),ingredients);
+   row.append(label,start);return row;
   }));
  }
  function renderStock(){
@@ -3081,6 +3114,11 @@ const WeeklyEnergy=(()=>{
     node('span',integer(Math.round(entry.energy))+' エナジー'));
    recipePanel.append(row);
   }
+  if(result.mixed.count){
+   const row=node('div',undefined,'weekly-meal-result');
+   row.append(node('strong','ごちゃまぜ料理'),node('span',result.mixed.count+'回'),node('span',integer(Math.round(result.mixed.energy))+' エナジー'));
+   recipePanel.append(row);
+  }
   const schedule=node('section',undefined,'panel weekly-panel');
   schedule.append(node('h3','日別の食材と編成（4時間枠）'));
   for(const day of result.days){
@@ -3111,7 +3149,8 @@ const WeeklyEnergy=(()=>{
  }
  $('weeklyRun').onclick=()=>{
   clear();
-  const recipes=RECIPE_DATA.recipes.filter(r=>r.category===category.value&&recipeLevels.has(r.id)).map(recipe=>({recipe,level:recipeLevels.get(recipe.id)}));
+  const categoryRecipes=RECIPE_DATA.recipes.filter(r=>r.category===category.value);
+  const recipes=categoryRecipes.filter(r=>recipeLevels.has(r.id)).map(recipe=>({recipe,level:recipeLevels.get(recipe.id)}));
   const fixed=slots.filter(slot=>slot.mode==='fixed'&&slot.pokemon);
   const rotating=[...slots.filter(slot=>slot.mode==='rotate'),...pool].filter(slot=>slot.pokemon);
   if(!recipes.length){status.textContent='作るレシピを1つ以上選択してください。';return;}
@@ -3121,7 +3160,7 @@ const WeeklyEnergy=(()=>{
   if(useStock&&[...stock.values()].some(n=>!Number.isInteger(n)||n<0||n>9999)){status.textContent='備蓄数は0〜9999の整数で入力してください。';return;}
   const event=$('weeklyEvent').checked?$('weeklyMultiplier').valueAsNumber:1;
   if(!Number.isFinite(event)||event<1||event>10){status.textContent='イベント倍率は1〜10倍で入力してください。';return;}
-  const result=WeeklyEnergy.simulate({slots,pool:rotating,recipes,stock:useStock?Object.fromEntries(stock):{},pot:Number(pot.value),
+  const result=WeeklyEnergy.simulate({slots,pool:rotating,recipes,categoryRecipes,stock:useStock?Object.fromEntries(stock):{},pot:Number(pot.value),
    bonus:Number(bonus.value),event,favoriteBerries:WeeklyEnergy.favorites[field.value]||selectedBerries});
   renderResults(result);
   if(!WeeklyEnergy.favorites[field.value]&&!selectedBerries.length)status.textContent='好物きのみ未指定のため、好物補正は適用していません。';
