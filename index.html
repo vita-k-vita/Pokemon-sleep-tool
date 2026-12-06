@@ -20,7 +20,31 @@
 
 .field-explorer-controls{grid-template-columns:2fr 1fr}.field-pokemon-filters{grid-template-columns:2fr 1fr}.field-matrix{table-layout:fixed;min-width:970px}.field-matrix th:first-child{width:120px}.field-matrix th:nth-child(2){width:125px}.field-matrix th:nth-child(3){width:105px}.field-matrix td{vertical-align:top;white-space:normal}.field-matrix .num{white-space:nowrap}.field-pokemon-grid{display:flex;flex-wrap:wrap;gap:12px 6px}.field-pokemon-tile{width:78px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;font-size:10px;line-height:1.5;overflow-wrap:anywhere}.field-pokemon-tile img{object-fit:contain}.field-matrix-wrap{max-height:900px}.field-matrix tbody th{vertical-align:top}@media(max-width:700px){.field-explorer-controls{grid-template-columns:1fr}.field-pokemon-filters{grid-template-columns:1fr}.field-matrix{min-width:900px}}
 
-main > [role="tablist"] { margin: 0 0 18px; }
+.site-header {
+  justify-content: flex-start;
+  gap: 16px;
+  padding: 4px 4vw;
+}
+.site-header .brand { display: flex; flex: 0 0 auto; align-items: center; white-space: nowrap; }
+.site-header .brand span { margin-right: 7px; }
+.site-tabs {
+  display: flex;
+  gap: 4px;
+  min-width: 0;
+  overflow-x: auto;
+  padding: 2px;
+  scrollbar-width: thin;
+}
+.site-tabs[role="tablist"] button {
+  flex: 0 0 auto;
+  min-height: 40px;
+  padding: 4px 10px;
+  border-radius: 7px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.site-tabs button:focus-visible { outline: 2px solid var(--teal); outline-offset: -2px; }
+main { padding-top: 14px; }
 .field-mobile-meta { display: none; }
 .config .food-slot {
   display: grid;
@@ -46,17 +70,17 @@ main > [role="tablist"] { margin: 0 0 18px; }
 .food-slot .food-choice.active { padding: 3px; }
 
 @media (max-width: 760px) {
-  header { padding: 8px 12px; }
-  header .tag { display: none; }
-  .brand span { width: 27px; height: 27px; margin-right: 7px; }
-  main { padding: 10px 10px 24px; }
-  main > [role="tablist"] {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 4px;
-    margin-bottom: 10px;
+  .site-header { gap: 4px; padding: 2px 4px 2px 8px; }
+  .site-header .brand span { width: 26px; height: 26px; margin-right: 0; }
+  .site-header .brand-name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
-  main > [role="tablist"] button { padding: 5px 4px; min-height: 40px; font-size: 12px; }
+  .site-tabs[role="tablist"] button { padding-inline: 7px; font-size: 12px; }
+  main { padding: 6px 10px 24px; }
   .layout, .results { gap: 10px; }
   .layout { grid-template-columns: minmax(0, 1fr); }
   .results { grid-template-columns: minmax(0, 1fr); }
@@ -492,10 +516,13 @@ main > [role="tablist"] { margin: 0 0 18px; }
 </style>
 </head>
 <body>
-<header><div class="brand"><span>☾</span>ねむりのラボ</div><div class="tag">POKÉMON SLEEP · ALL FINAL FORMS</div></header>
+<header class="site-header">
+<div class="brand"><span aria-hidden="true">☾</span><strong class="brand-name">ねむりのラボ</strong></div>
+<div class="site-tabs" role="tablist" aria-label="機能切り替え"><button id="expectationTab" role="tab" aria-selected="true" aria-controls="expectationPanel">期待値ランキング</button><button id="candyTab" role="tab" aria-selected="false" aria-controls="candyPanel" tabindex="-1">必要アメ計算</button><button id="recipeTab" role="tab" aria-selected="false" aria-controls="recipePanel" tabindex="-1">レシピ食材計算</button><button id="partyTab" type="button" role="tab" aria-selected="false" aria-controls="partyPanel" tabindex="-1">パーティ料理計算</button><button id="fieldTab" role="tab" aria-selected="false" aria-controls="fieldPanel" tabindex="-1">フィールド別出現一覧</button><button id="dexTab" type="button" role="tab" aria-selected="false" aria-controls="dexPanel" tabindex="-1">ポケモン図鑑</button><button id="weeklyTab" type="button" role="tab" aria-selected="false" aria-controls="weeklyPanel" tabindex="-1">週間エナジー</button></div>
+</header>
 <noscript>このツールを使うには、ブラウザのJavaScriptを有効にしてください。</noscript>
 <main>
-<div class="tabs" role="tablist" aria-label="機能切り替え"><button id="expectationTab" role="tab" aria-selected="true" aria-controls="expectationPanel">期待値ランキング</button><button id="candyTab" role="tab" aria-selected="false" aria-controls="candyPanel" tabindex="-1">必要アメ計算</button><button id="recipeTab" role="tab" aria-selected="false" aria-controls="recipePanel" tabindex="-1">レシピ食材計算</button><button id="partyTab" type="button" role="tab" aria-selected="false" aria-controls="partyPanel" tabindex="-1">パーティ料理計算</button><button id="fieldTab" role="tab" aria-selected="false" aria-controls="fieldPanel" tabindex="-1">フィールド別出現一覧</button><button id="dexTab" type="button" role="tab" aria-selected="false" aria-controls="dexPanel" tabindex="-1">ポケモン図鑑</button><button id="weeklyTab" type="button" role="tab" aria-selected="false" aria-controls="weeklyPanel" tabindex="-1">週間エナジー</button></div><section id="expectationPanel" role="tabpanel" aria-labelledby="expectationTab"><div class="layout">
+<section id="expectationPanel" role="tabpanel" aria-labelledby="expectationTab"><div class="layout">
 <aside class="panel config"><details class="upload-box" id="uploadPanel"><summary>▧ 画像から個体を入力</summary><section aria-label="画像から個体を入力" style="padding-top:12px"><label for="imageFile">おてつだい能力画面のスクリーンショット</label><input id="imageFile" type="file" accept="image/png,image/jpeg,image/webp"><p class="help">画像を選ぶと読取結果を自動反映します。画像は外部に送信しません。OCRエンジン取得時のみ通信が必要です。</p><p id="importStatus" class="help" role="status">対応：収録ポケモン全種（日本語の能力画面）</p><img id="imagePreview" hidden alt="読み取り対象のスクリーンショット" style="width:100%;max-height:180px;object-fit:contain;margin-top:10px"><div id="evolutionPicker" hidden><label for="evolutionTarget">分岐進化の計算先</label><select id="evolutionTarget"></select><button id="applyEvolution" type="button" class="button">この進化先で反映</button></div><ul id="importReport" class="import-report"></ul><details style="padding:8px 0"><summary>読み取った文字を見る</summary><textarea id="ocrText" readonly aria-label="OCRの読取文字" style="width:100%;height:140px;font-size:11px;margin-top:8px"></textarea></details><p class="help">文字の誤認識があります。未読取項目は結果に明記します。食材は個数と見えているアイコンから候補を判定します。曖昧な枠は手動で確認してください。入力済みの比較レベルは維持します。</p></section></details><hr class="divider">
 <div class="section-title"><h2><span class="step">01</span>比較する条件</h2><span class="tag">LOCAL</span></div>
 <div class="ranking-pokemon-fields"><div class="field"><label for="pokemonSearch">ポケモン名で検索</label><input type="search" id="pokemonSearch" placeholder="例：じば、リザ、ﾋﾟｶ" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="pokemonSuggestions" autocomplete="off"><div id="pokemonSuggestions" role="listbox" aria-label="ポケモン検索候補" hidden></div></div><div class="field"><label for="pokemon">ポケモン</label><select id="pokemon" data-pokemon-icons data-icon-only data-selected-name></select><p id="dataQuality" class="error" hidden></p></div></div>
