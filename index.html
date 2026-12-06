@@ -400,9 +400,9 @@ main > [role="tablist"] { margin: 0 0 18px; }
 .weekly-food-choice .weekly-icons{gap:1px}
 .weekly-food-choice .weekly-icons button{padding:1px;font-size:10px;min-height:23px}
 .weekly-food-choice img{width:16px;height:16px}
-.compact-large-icons{width:min(390px,calc(100vw - 20px))}
+.compact-large-icons{width:min(420px,calc(100vw - 20px))}
 .compact-large-icons .compact-icon-grid{grid-template-columns:repeat(5,minmax(0,1fr));max-height:min(58dvh,460px)}
-.compact-large-icons .compact-icon-grid button{min-height:48px}
+.compact-large-icons .compact-icon-grid button{min-height:58px}
 
 .weekly-rotation-group{min-width:0;display:grid;align-content:start;gap:3px;padding:3px;background:#f5f8ef;border:1px dashed var(--teal);border-radius:7px;text-align:center}
 .weekly-rotation-controls{display:flex;justify-content:center;gap:2px;flex-wrap:wrap}
@@ -466,6 +466,8 @@ main > [role="tablist"] { margin: 0 0 18px; }
 .compact-icon-only .compact-select-trigger{gap:3px;padding-inline:3px}
 
 .weekly-field-settings.weekly-settings{grid-template-columns:minmax(0,1.4fr) minmax(0,.7fr) minmax(0,1fr) minmax(0,.9fr) minmax(0,.65fr)}
+
+@media(max-width:370px){.compact-large-icons .compact-icon-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 
 </style>
 </head>
@@ -3307,7 +3309,7 @@ async function identifyPortrait(canvas,lines){
     const pokemon=SleepLab.species[item.value];
     if(pokemon?.image){
      const icon=document.createElement('img');
-     icon.src=pokemon.image;icon.alt='';icon.width=iconsOnly?42:26;icon.height=iconsOnly?42:26;icon.loading='lazy';icon.decoding='async';
+     icon.src=pokemon.image;icon.alt='';icon.width=iconsOnly?52:26;icon.height=iconsOnly?52:26;icon.loading='lazy';icon.decoding='async';
      choice.className='compact-pokemon-option';choice.append(icon);
     }
    }
