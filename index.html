@@ -382,6 +382,22 @@ main > [role="tablist"] { margin: 0 0 18px; }
 .compact-large-icons .compact-icon-grid{grid-template-columns:repeat(5,minmax(0,1fr));max-height:min(58dvh,460px)}
 .compact-large-icons .compact-icon-grid button{min-height:48px}
 
+.weekly-rotation-group{min-width:0;display:grid;align-content:start;gap:3px;padding:3px;background:#f5f8ef;border:1px dashed var(--teal);border-radius:7px;text-align:center}
+.weekly-rotation-controls{display:flex;justify-content:center;gap:2px;flex-wrap:wrap}
+.weekly-rotation-controls button{padding:2px 3px}
+.weekly-rotation-group .weekly-card-roster{gap:3px 5px}
+.weekly-rotation-group .weekly-member-tile{padding-top:2px}
+.weekly-editor{grid-template-columns:minmax(0,82px) minmax(0,98px) minmax(0,88px);gap:3px;margin-block:3px}
+.weekly-editor:has(select[data-icon-only]:first-child) .compact-icon-only{width:100%}
+.weekly-food-matrix{width:min(100%,252px);grid-template-columns:repeat(3,minmax(0,1fr));gap:2px}
+.weekly-food-choice .weekly-icons button{gap:0;padding:1px}
+.weekly-food-choice .weekly-icons button span{white-space:nowrap}
+.weekly-food-choice img{width:14px;height:14px}
+.weekly-pool-row>img{width:28px;height:28px}
+@media(max-width:740px){
+ .weekly-settings.weekly-editor{grid-template-columns:minmax(0,75px) minmax(0,95px) minmax(0,85px)}
+}
+
 </style>
 </head>
 <body>
@@ -495,8 +511,8 @@ main > [role="tablist"] { margin: 0 0 18px; }
   <div id="weeklyTeam" class="weekly-team"></div>
   <div id="weeklyMember"></div>
   <button type="button" class="button" id="weeklyCopy">パーティ料理計算から取り込む</button>
-  <details id="weeklyPoolSettings" class="weekly-details" hidden><summary>選択中の交換枠の候補を編集</summary>
-   <p class="help">交換枠をタップして候補を追加します。各枠は4時間ごとに、その枠の候補から選び直します。</p>
+  <details id="weeklyPoolSettings" class="weekly-details" hidden><summary>交換グループの候補を編集</summary>
+   <p class="help">交換枠をタップして共通の候補を追加します。4時間ごとに、候補から交換枠の数だけ選びます。</p>
    <div id="weeklyPool"></div><button type="button" class="button" id="weeklyAddPool">候補を追加</button>
   </details>
  </div>
@@ -2748,7 +2764,7 @@ const WeeklyEnergy=(()=>{
      if(slot.mode!=='rotate')continue;
      let best=null,bestScore=-Infinity;
      for(const member of candidates){
-      if((member.slot!==undefined&&member.slot!==i)||used.has(member.dex))continue;
+      if(used.has(member.dex))continue;
       let score=0;
       for(const entry of options){
        const ratios=Object.entries(entry.recipe.ingredients).map(([id,n])=>Math.min(1,(projected[id]+member.food[id])/n));
@@ -2906,22 +2922,35 @@ const WeeklyEnergy=(()=>{
   return tile;
  }
  function renderTeamCards(){
-  const team=$('weeklyTeam');
-  team.replaceChildren(...slots.map((slot,i)=>{
+  const team=$('weeklyTeam'),rotation=[];
+  team.replaceChildren();
+  function slotButton(slot,i){
    const button=node('button');button.type='button';button.dataset.weeklySlot=i;
    button.setAttribute('aria-pressed',String(i===active));
-   const rotating=slot.mode==='rotate';
-   const members=slot.mode==='empty'?[]:[slot,...(rotating?pool.filter(entry=>entry.slot===i):[])].filter(member=>member.pokemon);
-   button.classList.toggle('weekly-rotation-card',rotating);
-   button.append(node('small',(i+1)+' · '+({fixed:'固定',rotate:'交換 ↻',empty:'空き'})[slot.mode]));
-   button.setAttribute('aria-label',(i+1)+'枠目 '+(members.map(member=>SleepLab.species[member.pokemon].name).join('、')||'未選択'));
-   const roster=node('span',undefined,'weekly-card-roster');
-   if(members.length)roster.append(...members.map(memberTile));
-   else roster.append(node('span','＋','weekly-placeholder'));
-   button.append(roster);
+   const p=slot.mode!=='empty'&&SleepLab.species[slot.pokemon];
+   button.append(node('small',(i+1)+' · '+({fixed:'固定',rotate:'交換',empty:'空き'})[slot.mode]));
+   button.setAttribute('aria-label',(i+1)+'枠目 '+(p?.name||'未選択')+'を編集');
    button.onclick=()=>{active=i;renderTeam();team.querySelector('[data-weekly-slot="'+i+'"]').focus({preventScroll:true});};
    return button;
-  }));
+  }
+  slots.forEach((slot,i)=>{
+   const button=slotButton(slot,i);
+   if(slot.mode==='rotate'){rotation.push(button);return;}
+   button.append(slot.mode==='fixed'&&slot.pokemon?memberTile(slot):node('span','＋','weekly-placeholder'));
+   team.append(button);
+  });
+  if(rotation.length){
+   const group=node('div',undefined,'weekly-rotation-group');
+   group.style.gridColumn='span '+rotation.length;
+   const controls=node('div',undefined,'weekly-rotation-controls');
+   controls.append(...rotation);
+   const roster=node('div',undefined,'weekly-card-roster');
+   const members=[...slots.filter(slot=>slot.mode==='rotate'),...pool].filter(member=>member.pokemon);
+   if(members.length)roster.append(...members.map(memberTile));
+   else roster.append(node('small','候補なし'));
+   group.append(node('small','↻ 交換 '+rotation.length+'枠'),controls,roster);
+   team.append(group);
+  }
  }
  function renderTeam(){
   renderTeamCards();
@@ -2930,8 +2959,7 @@ const WeeklyEnergy=(()=>{
  }
  function renderPool(){
   $('weeklyPoolSettings').hidden=slots[active].mode!=='rotate';
-  $('weeklyPool').replaceChildren(...pool.flatMap((member,i)=>{
-   if(member.slot!==active)return [];
+  $('weeklyPool').replaceChildren(...pool.map((member,i)=>{
    const row=node('div',undefined,'weekly-pool-row');
    const p=SleepLab.species[member.pokemon];
    if(p)row.append(icon(p.image,p.name,40));
@@ -2941,7 +2969,7 @@ const WeeklyEnergy=(()=>{
    row.append(remove);return row;
   }));
  }
- $('weeklyAddPool').onclick=()=>{pool.push({pokemon:'',level:60,slot:active});renderPool();clear();};
+ $('weeklyAddPool').onclick=()=>{pool.push({pokemon:'',level:60});renderPool();clear();};
  $('weeklyCopy').onclick=()=>{
   if(!partyRoster.some(member=>member.pokemon)){status.textContent='パーティ料理計算にポケモンを登録してください。';return;}
   slots.forEach((slot,i)=>{
@@ -3049,7 +3077,7 @@ const WeeklyEnergy=(()=>{
   clear();
   const recipes=RECIPE_DATA.recipes.filter(r=>r.category===category.value&&recipeLevels.has(r.id)).map(recipe=>({recipe,level:recipeLevels.get(recipe.id)}));
   const fixed=slots.filter(slot=>slot.mode==='fixed'&&slot.pokemon);
-  const rotating=[...slots.map((slot,i)=>({...slot,slot:i})).filter(slot=>slot.mode==='rotate'),...pool.filter(member=>slots[member.slot].mode==='rotate')].filter(slot=>slot.pokemon);
+  const rotating=[...slots.filter(slot=>slot.mode==='rotate'),...pool].filter(slot=>slot.pokemon);
   if(!recipes.length){status.textContent='作るレシピを1つ以上選択してください。';return;}
   if(!fixed.length&&!(slots.some(slot=>slot.mode==='rotate')&&rotating.length)){status.textContent='ポケモンを1匹以上選択してください。';return;}
   if(new Set(fixed.map(slot=>SleepLab.species[slot.pokemon].dex)).size!==fixed.length){status.textContent='固定枠の同じ図鑑番号は1匹までです。';return;}
