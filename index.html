@@ -398,6 +398,32 @@ main > [role="tablist"] { margin: 0 0 18px; }
  .weekly-settings.weekly-editor{grid-template-columns:minmax(0,75px) minmax(0,95px) minmax(0,85px)}
 }
 
+.weekly-settings.weekly-editor{position:relative;grid-template-columns:minmax(0,58px) minmax(0,1fr) 63px 83px;gap:4px;align-items:start;max-width:520px}
+.weekly-settings.weekly-editor-candidate{grid-template-columns:minmax(0,1fr) 63px 83px}
+.weekly-editor>div,.weekly-field-settings>div{min-width:0}
+.weekly-editor label,.weekly-field-settings label,.weekly-control-label{display:block;margin:0 0 2px;font-size:11px}
+.weekly-editor select,.weekly-field-settings select{width:100%;font-size:11px;min-height:32px;padding:2px 3px;text-overflow:ellipsis}
+.weekly-field-settings.weekly-settings{grid-template-columns:minmax(0,1.4fr) minmax(0,.65fr) minmax(0,1.1fr) minmax(0,.65fr);gap:4px}
+.weekly-food-editor{padding:0;border:0}
+.weekly-food-editor summary{display:flex;align-items:center;justify-content:center;min-height:32px;gap:1px;padding:2px;border:1px solid var(--line);border-radius:6px;list-style:none}
+.weekly-food-editor summary::-webkit-details-marker{display:none}
+.weekly-food-editor[open] summary{background:#e7f2e6;border-color:var(--teal)}
+.weekly-food-editor .weekly-food-matrix{position:absolute;z-index:2;top:100%;right:0;padding:4px;background:white;border:1px solid var(--line);border-radius:6px;box-shadow:0 6px 16px #203b4020}
+.weekly-panel:has(.weekly-food-editor[open]){overflow:visible;position:relative;z-index:3}
+.weekly-editor .compact-select-control,.weekly-field-settings .compact-select-control{width:100%;min-width:0}
+.weekly-editor .compact-select-trigger{gap:3px;padding-inline:3px}
+.compact-picked-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px}
+.weekly-team .weekly-member-tile>img{width:46px;height:46px;max-width:100%}
+.weekly-team .weekly-team-foods img{width:20px;height:20px}
+.weekly-team-foods{flex-wrap:wrap}
+.weekly-run.button{background:#267266;color:white;border-color:#267266;font-weight:700;padding:8px 16px}
+.weekly-run.button:hover{background:#1a574e}
+@media(max-width:370px){
+ .weekly-settings.weekly-editor{grid-template-columns:48px minmax(0,1fr) 53px 65px}
+ .weekly-settings.weekly-editor-candidate{grid-template-columns:minmax(0,1fr) 53px 65px}
+ .weekly-editor .compact-select-trigger img{width:19px;height:19px}
+}
+
 </style>
 </head>
 <body>
@@ -518,11 +544,11 @@ main > [role="tablist"] { margin: 0 0 18px; }
  </div>
  <div class="panel weekly-panel">
   <h3>フィールドと料理</h3>
-  <div class="weekly-settings">
+  <div class="weekly-settings weekly-field-settings">
    <div><label for="weeklyField">フィールド</label><select id="weeklyField"></select></div>
-   <div><label for="weeklyBonus">フィールドボーナス</label><select id="weeklyBonus"></select></div>
+   <div><label for="weeklyBonus">ボーナス</label><select id="weeklyBonus"></select></div>
    <div><label for="weeklyCategory">料理種</label><select id="weeklyCategory"><option>カレー・シチュー</option><option>サラダ</option><option>デザート・ドリンク</option></select></div>
-   <div><label for="weeklyPot">平日の鍋サイズ</label><select id="weeklyPot"></select></div>
+   <div><label for="weeklyPot">鍋（平日）</label><select id="weeklyPot"></select></div>
   </div>
   <fieldset id="weeklyFavorites" class="weekly-frame"><legend>カビゴンの好きなきのみ（最大3種）</legend><div id="weeklyBerryList" class="weekly-icons"></div></fieldset>
   <label class="check"><input type="checkbox" id="weeklyEvent">イベントの料理エナジー補正</label>
@@ -530,7 +556,7 @@ main > [role="tablist"] { margin: 0 0 18px; }
   <details class="weekly-details" open><summary>作るレシピと開始レベル</summary><div id="weeklyRecipes" class="weekly-recipe-list"></div></details>
   <label class="check"><input type="checkbox" id="weeklyStock">備蓄食材あり</label>
   <div id="weeklyStockSettings" hidden><div id="weeklyStockIcons" class="weekly-icons"></div><div id="weeklyStockRows"></div></div>
-  <button id="weeklyRun" type="button" class="button">1週間を試算</button>
+  <button id="weeklyRun" type="button" class="button weekly-run">1週間を試算</button>
   <p id="weeklyStatus" class="help" role="status"></p>
  </div>
  <div id="weeklyResults"></div>
@@ -2841,7 +2867,7 @@ const WeeklyEnergy=(()=>{
  };
  const ids=Object.keys(SleepLab.foods);
  const species=Object.entries(SleepLab.species).sort(([,a],[,b])=>Number(a.dex)-Number(b.dex)||a.name.localeCompare(b.name,'ja'));
- const slots=Array.from({length:5},(_,i)=>({mode:i<3?'fixed':'rotate',pokemon:'',level:60}));
+ const slots=Array.from({length:5},(_,i)=>({mode:i<3?'fixed':'rotate',pokemon:'',level:30}));
  const pool=[],recipeLevels=new Map(),stock=new Map();
  let active=0;
  const field=$('weeklyField'),category=$('weeklyCategory'),pot=$('weeklyPot'),bonus=$('weeklyBonus');
@@ -2862,7 +2888,7 @@ const WeeklyEnergy=(()=>{
   Object.assign(config,{pokemon,food1:next?.defaultFood1,food2:next?.defaultFood2,food3:next?.defaultFood3});
  }
  function editor(config,prefix,onUpdate,withMode){
-  const form=node('div',undefined,'weekly-settings weekly-editor');
+  const form=node('div',undefined,'weekly-settings weekly-editor'+(withMode?'':' weekly-editor-candidate'));
   if(withMode){
    const mode=node('select');mode.id=prefix+'Mode';
    for(const [value,label] of [['fixed','固定'],['rotate','交換'],['empty','空き']])mode.add(option(value,label));
@@ -2871,7 +2897,7 @@ const WeeklyEnergy=(()=>{
    attach(form,'枠の種類',mode);
   }
   if(config.mode==='empty')return form;
-  const pokemon=node('select');pokemon.id=prefix+'Pokemon';pokemon.dataset.pokemonIcons='';pokemon.dataset.iconOnly='';
+  const pokemon=node('select');pokemon.id=prefix+'Pokemon';pokemon.dataset.pokemonIcons='';pokemon.dataset.iconOnly='';pokemon.dataset.selectedName='';
   pokemon.add(option('','選択なし'));
   for(const [id,p] of species)pokemon.add(option(id,'No.'+p.dex+' '+p.name));
   pokemon.value=config.pokemon;
@@ -2884,6 +2910,16 @@ const WeeklyEnergy=(()=>{
   attach(form,'レベル',level);
   const p=SleepLab.species[config.pokemon];
   if(p){
+   const field=node('div',undefined,'weekly-food-field');
+   field.append(node('span','食材','weekly-control-label'));
+   const picker=node('details',undefined,'weekly-food-editor');
+   const preview=node('summary');
+   function updatePreview(){
+    preview.replaceChildren(...SleepLab.foodSlots(config).map(food=>icon(SleepLab.foods[food.id].icon,foodLabel(food),18)));
+    preview.title='食材配列を編集';
+   }
+   updatePreview();
+   picker.append(preview);field.append(picker);
    const matrix=node('div',undefined,'weekly-food-matrix');
    p.slots.slice(0,SleepLab.countFoodSlots(config.level)).forEach((choices,i)=>{
     const key='food'+(i+1),label='食材 Lv.'+[1,30,60][i];
@@ -2899,24 +2935,24 @@ const WeeklyEnergy=(()=>{
      button.onclick=()=>{
       config[key]=food.id;
       for(const candidate of buttons.children)candidate.setAttribute('aria-pressed',String(candidate===button));
-      clear();renderTeamCards();
+      updatePreview();clear();renderTeamCards();
      };
      buttons.append(button);
     }
     group.append(buttons);matrix.append(group);
    });
-   form.append(matrix);
+   picker.append(matrix);form.append(field);
   }
   return form;
  }
  function memberTile(member){
   const p=SleepLab.species[member.pokemon];
   const tile=node('span',undefined,'weekly-member-tile');
-  tile.append(icon(p.image,p.name,34),node('small','Lv.'+member.level));
+  tile.append(icon(p.image,p.name,46),node('small','Lv.'+member.level));
   const foods=node('span',undefined,'weekly-team-foods');
   for(const food of SleepLab.foodSlots(member)){
    const item=SleepLab.foods[food.id];
-   foods.append(icon(item.icon,foodLabel(food),15));
+   foods.append(icon(item.icon,foodLabel(food),20));
   }
   tile.append(foods);
   return tile;
@@ -2969,12 +3005,12 @@ const WeeklyEnergy=(()=>{
    row.append(remove);return row;
   }));
  }
- $('weeklyAddPool').onclick=()=>{pool.push({pokemon:'',level:60});renderPool();clear();};
+ $('weeklyAddPool').onclick=()=>{pool.push({pokemon:'',level:30});renderPool();clear();};
  $('weeklyCopy').onclick=()=>{
   if(!partyRoster.some(member=>member.pokemon)){status.textContent='パーティ料理計算にポケモンを登録してください。';return;}
   slots.forEach((slot,i)=>{
    const member=partyRoster[i];
-   Object.assign(slot,member?.pokemon?{...member,mode:'fixed',level:member.level||60}:{mode:'empty',pokemon:'',level:60});
+   Object.assign(slot,member?.pokemon?{...member,mode:'fixed',level:member.level||30}:{mode:'empty',pokemon:'',level:30});
   });
   clear();renderTeam();
  };
@@ -3240,6 +3276,12 @@ async function identifyPortrait(canvas,lines){
    const image=SleepLab.species[select.value]?.image;
    if(image){const icon=document.createElement('img');icon.src=image;icon.alt='';icon.width=26;icon.height=26;trigger.append(icon);}
    else trigger.textContent='＋';
+   if(select.hasAttribute('data-selected-name')){
+    const name=document.createElement('span');
+    name.className='compact-picked-name';name.textContent=SleepLab.species[select.value]?.name||'未選択';
+    trigger.append(name);trigger.title=name.textContent;
+    trigger.setAttribute('aria-label',label+' '+name.textContent);
+   }
   }
   trigger.addEventListener('click',()=>open(select));
   select.before(wrapper);wrapper.append(select,trigger);
