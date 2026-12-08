@@ -584,7 +584,7 @@ main { padding-top: 14px; }
  <div class="recipe-heading"><div><div class="eyebrow">MEAL & INGREDIENT PLANNER</div><h2>レシピ食材計算</h2><p class="muted">チェックで1食を追加。食数は最大5食まで選んで、必要な食材をまとめて確認。</p></div><span class="pill">料理画像・計算ともオフライン対応</span></div>
  <div class="recipe-layout">
   <section aria-label="レシピを選ぶ">
-   <div class="panel recipe-filters"><div><label for="recipeCategory">料理カテゴリ</label><select id="recipeCategory"><option value="">すべての料理</option><option>カレー・シチュー</option><option>サラダ</option><option>デザート・ドリンク</option></select></div><div><label for="recipeSearch">料理名・食材名で検索</label><input id="recipeSearch" type="search" placeholder="例：かれー、リンゴ、コーヒー" autocomplete="off"></div><div><label for="recipeSort">並び順</label><select id="recipeSort"><option value="">掲載順</option><option value="bonus-desc">食材ボーナスが高い順</option><option value="bonus-asc">食材ボーナスが低い順</option><option value="food-asc">必要食材が少ない順</option><option value="food-desc">必要食材が多い順</option></select></div><div><label for="recipeMinBonus">食材ボーナスの下限</label><select id="recipeMinBonus"><option value="">指定なし</option></select></div><label class="recipe-check"><input id="recipeSelectedOnly" type="checkbox">選択中の料理のみ表示</label><p id="recipeMatchCount" class="help"></p></div>
+   <div class="panel recipe-filters"><div><label for="recipeCategory">料理カテゴリ</label><select id="recipeCategory"><option value="">すべての料理</option><option>カレー・シチュー</option><option>サラダ</option><option>デザート・ドリンク</option></select></div><div><label for="recipeSearch">料理名・食材名で検索</label><input id="recipeSearch" type="search" placeholder="例：かれー、リンゴ、コーヒー" autocomplete="off"></div><div><label for="recipeSort">並び順</label><select id="recipeSort"><option value="">掲載順</option><option value="bonus-desc">食材ボーナスが高い順</option><option value="bonus-asc">食材ボーナスが低い順</option><option value="energy-desc">Lv.1エナジーが高い順</option><option value="energy-asc">Lv.1エナジーが低い順</option><option value="food-asc">必要食材が少ない順</option><option value="food-desc">必要食材が多い順</option></select></div><div><label for="recipeMinBonus">食材ボーナスの下限</label><select id="recipeMinBonus"><option value="">指定なし</option></select></div><label class="recipe-check"><input id="recipeSelectedOnly" type="checkbox">選択中の料理のみ表示</label><p id="recipeMatchCount" class="help"></p></div>
    <div id="recipeGrid" class="recipe-grid"></div>
   </section>
   <aside class="panel recipe-summary" aria-label="選択した料理と必要食材">
@@ -10565,6 +10565,8 @@ const RecipePlanner=(()=>{
   const comparators = {
    "bonus-desc": (a, b) => b.bonus - a.bonus,
    "bonus-asc": (a, b) => a.bonus - b.bonus,
+   "energy-desc": (a, b) => b.levelOneEnergy - a.levelOneEnergy,
+   "energy-asc": (a, b) => a.levelOneEnergy - b.levelOneEnergy,
    "food-asc": (a, b) => a.total - b.total,
    "food-desc": (a, b) => b.total - a.total
   };
