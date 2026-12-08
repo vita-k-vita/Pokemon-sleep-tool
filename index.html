@@ -254,6 +254,9 @@ main { padding-top: 14px; }
 .ranking-pokemon-fields .field,.ranking-base-fields .field{min-width:0}
 .ranking-base-fields input,.ranking-base-fields select{width:100%;min-width:0}
 .ranking-conditions{margin:4px 0}
+.ranking-event-fields{display:flex;align-items:center;flex-wrap:wrap;gap:2px 10px}
+.ranking-event-fields label{display:flex;align-items:center;gap:4px;margin:0}
+.ranking-event-fields select{width:auto;min-height:32px;padding:3px 5px}
 @media(max-width:740px){
  .config .ranking-pokemon-fields .field,.config .ranking-base-fields .field{margin-bottom:5px}
  .config .ranking-pokemon-fields select,.config .ranking-pokemon-fields input,.config .ranking-base-fields select,.config .ranking-base-fields input{min-height:32px;padding:3px 4px;font-size:11px}
@@ -529,7 +532,7 @@ main { padding-top: 14px; }
 <div class="ranking-base-fields"><div class="field"><label for="level">レベル</label><div class="level-controls"><input id="level" type="number" min="1" max="70" step="1" value="60" inputmode="numeric" required><select id="levelPreset" aria-label="レベルの候補"><option value="">候補</option><option value="25">Lv.25</option><option value="30">Lv.30</option><option value="60" selected>Lv.60</option><option value="70">Lv.70</option></select></div></div><div class="field"><label for="mainLevel">スキル基礎Lv.</label><select id="mainLevel"></select></div>
 <div class="field"><label for="collectionHours">回収間隔</label><select id="collectionHours"><option value="4">4時間ごと</option><option value="6">6時間ごと</option></select></div></div>
 <p id="mainHelp" class="help" style="margin-top:-8px">食材ゲットS。基礎Lv.は進化・たねによる分。サブスキルのLv.アップは自動加算（上限7）。</p>
-<div class="ranking-conditions"><label class="check"><input id="skillEvent" type="checkbox">スキル発動回数のイベント補正 ×1.25</label><p id="capacityInfo" class="help"></p></div><details><summary>エナジー換算条件</summary><label class="check"><input id="berryFavorite" type="checkbox">カビゴンの好物きのみ（2倍）</label><label for="fieldBonus">フィールドボーナス（%）</label><input id="fieldBonus" type="number" min="0" max="100" value="0"><label for="cookMultiplier">食材エナジー換算倍率</label><input id="cookMultiplier" type="number" min="0" max="20" step="0.01" value="1"><p class="help">きのみバースト：5匹中3匹が好物一致。自身は実際のきのみ、他4匹は全18種のレベル補正・丸め後エナジーの等重み平均、全員同レベル。自身の一致は上のチェックに従います。ばけのかわの大成功、りゅうせいぐんの追加条件は未計算。初期値1倍＝食材の基礎エナジー。レシピ・料理Lv.・大成功は個別計算しません。スキル食材は全20食材の基礎値平均で換算。回復・チーム依存・未計算の追加効果は含みません。</p></details><hr class="divider"><h3>食材構成</h3>
+<div class="ranking-conditions"><div class="ranking-event-fields"><label for="teamHelpingBonus">味方のおてボ<select id="teamHelpingBonus" title="本人のおてボはサブスキルで設定"><option value="0">0枚</option><option value="1">1枚</option><option value="2">2枚</option><option value="3">3枚</option><option value="4">4枚</option></select></label><label class="check"><input id="skillEvent" type="checkbox">スキル発動回数のイベント補正 ×1.25</label></div><p id="capacityInfo" class="help"></p></div><details><summary>エナジー換算条件</summary><label class="check"><input id="berryFavorite" type="checkbox">カビゴンの好物きのみ（2倍）</label><label for="fieldBonus">フィールドボーナス（%）</label><input id="fieldBonus" type="number" min="0" max="100" value="0"><label for="cookMultiplier">食材エナジー換算倍率</label><input id="cookMultiplier" type="number" min="0" max="20" step="0.01" value="1"><p class="help">きのみバースト：5匹中3匹が好物一致。自身は実際のきのみ、他4匹は全18種のレベル補正・丸め後エナジーの等重み平均、全員同レベル。自身の一致は上のチェックに従います。ばけのかわの大成功、りゅうせいぐんの追加条件は未計算。初期値1倍＝食材の基礎エナジー。レシピ・料理Lv.・大成功は個別計算しません。スキル食材は全20食材の基礎値平均で換算。回復・チーム依存・未計算の追加効果は含みません。</p></details><hr class="divider"><h3>食材構成</h3>
 <div class="ranking-food-layout"><div class="field food-slot"><label for="food1">Lv.1</label><select id="food1" class="native-food-select" tabindex="-1" aria-hidden="true"></select><div id="foodChoices1" class="food-choices" role="group" aria-label="第1食材のアイコン選択"></div></div>
 <div class="field food-slot"><label for="food2">Lv.30</label><select id="food2" class="native-food-select" tabindex="-1" aria-hidden="true"></select><div id="foodChoices2" class="food-choices" role="group" aria-label="第2食材のアイコン選択"></div></div>
 <div class="field food-slot"><label for="food3">Lv.60</label><select id="food3" class="native-food-select" tabindex="-1" aria-hidden="true"></select><div id="foodChoices3" class="food-choices" role="group" aria-label="第3食材のアイコン選択"></div></div>
@@ -9436,7 +9439,7 @@ const SleepLab = (() => {
  const subs=[{name:'おてつだいスピードS',short:'おてスピS',speed:.07},{name:'おてつだいスピードM',short:'おてスピM',speed:.14},{name:'おてつだいボーナス',short:'おてボ',speed:.05},{name:'食材確率アップS',short:'食材確率S',ing:.18},{name:'食材確率アップM',short:'食材確率M',ing:.36},{name:'スキル確率アップS',short:'スキル確率S',skill:.18},{name:'スキル確率アップM',short:'スキル確率M',skill:.36},{name:'スキルレベルアップS',short:'スキルLv.S',level:1},{name:'スキルレベルアップM',short:'スキルLv.M',level:2},{name:'最大所持数アップS',short:'所持数S'},{name:'最大所持数アップM',short:'所持数M'},{name:'最大所持数アップL',short:'所持数L'},{name:'きのみの数S',short:'きのみS'},{name:'げんき回復ボーナス',short:'げんき回復ボ'},{name:'睡眠EXPボーナス',short:'睡眠EXPボ'},{name:'リサーチEXPボーナス',short:'リサーチEXPボ'},{name:'ゆめのかけらボーナス',short:'ゆめかけボ'}];
  const foods=CATALOG.foods;
  const species=CATALOG.species;
- const defaults={pokemon:'charizard',level:60,skillEvent:false,collectionHours:4,berryFavorite:false,fieldBonus:0,cookMultiplier:1,mainLevel:3,food1:'meat',food2:'ginger',food3:'herb',nature:11,sub0:3,sub1:4,sub2:1,sub3:-1,baseTime:2400,baseIng:22.4,baseSkill:1.6,metric:'direct',group:true};
+ const defaults={pokemon:'charizard',level:60,skillEvent:false,collectionHours:4,teamHelpingBonus:0,berryFavorite:false,fieldBonus:0,cookMultiplier:1,mainLevel:3,food1:'meat',food2:'ginger',food3:'herb',nature:11,sub0:3,sub1:4,sub2:1,sub3:-1,baseTime:2400,baseIng:22.4,baseSkill:1.6,metric:'direct',group:true};
  const validLevel=level=>Number.isInteger(level)&&level>=1&&level<=70;
  const countSlots=level=>level>=70?4:level>=50?3:level>=25?2:level>=10?1:0;
  const countFoodSlots=level=>level>=60?3:level>=30?2:1;
@@ -9485,7 +9488,7 @@ const SleepLab = (() => {
   const p=species[c.pokemon],n=natures[natureId];
   const active=ids.slice(0,countSlots(c.level)).filter(id=>id>=0);
   const sum=key=>active.reduce((v,id)=>v+(subs[id][key]||0),0);
-  const time=Math.max(1,Math.floor(c.baseTime*n.time*(1-(c.level-1)*.002)*(1-Math.min(.35,sum('speed')))));
+  const time=Math.max(1,Math.floor(c.baseTime*n.time*(1-(c.level-1)*.002)*(1-Math.min(.35,sum('speed')+.05*(c.teamHelpingBonus??0)))));
   const camp=c.campTicket?1.2:1;
   const helps=86400*camp/(time*.52);
   const ingProb=Math.min(1,c.baseIng/100*n.ing*(1+sum('ing')));
@@ -9536,7 +9539,7 @@ const current=()=>SleepLab.species[state.pokemon];
 function availableMetrics(){return ['energy','direct','skill','berries','total',...(current().effect==='pot'?['pot']:[]),...current().foods];}
 function validState(){
  const p=current();
- return !!p&&Number.isFinite(state.fieldBonus)&&state.fieldBonus>=0&&state.fieldBonus<=100&&Number.isFinite(state.cookMultiplier)&&state.cookMultiplier>=0&&state.cookMultiplier<=20&&[4,6].includes(state.collectionHours)&&SleepLab.validLevel(state.level)&&Number.isInteger(state.mainLevel)&&state.mainLevel>=1&&state.mainLevel<p.amounts.length&&p.slots[0].some(f=>f.id===state.food1)&&p.slots[1].some(f=>f.id===state.food2)&&p.slots[2].some(f=>f.id===state.food3)&&Number.isInteger(state.nature)&&state.nature>=0&&state.nature<25&&[state.sub0,state.sub1,state.sub2,state.sub3].every(x=>Number.isInteger(x)&&x>=-1&&x<17)&&availableMetrics().includes(state.metric)&&Number.isFinite(state.baseTime)&&state.baseTime>=1&&state.baseTime<=100000&&Number.isFinite(state.baseIng)&&state.baseIng>=0&&state.baseIng<=54&&Number.isFinite(state.baseSkill)&&state.baseSkill>=0&&state.baseSkill<=54;
+ return !!p&&Number.isFinite(state.fieldBonus)&&state.fieldBonus>=0&&state.fieldBonus<=100&&Number.isFinite(state.cookMultiplier)&&state.cookMultiplier>=0&&state.cookMultiplier<=20&&[4,6].includes(state.collectionHours)&&[0,1,2,3,4].includes(state.teamHelpingBonus)&&SleepLab.validLevel(state.level)&&Number.isInteger(state.mainLevel)&&state.mainLevel>=1&&state.mainLevel<p.amounts.length&&p.slots[0].some(f=>f.id===state.food1)&&p.slots[1].some(f=>f.id===state.food2)&&p.slots[2].some(f=>f.id===state.food3)&&Number.isInteger(state.nature)&&state.nature>=0&&state.nature<25&&[state.sub0,state.sub1,state.sub2,state.sub3].every(x=>Number.isInteger(x)&&x>=-1&&x<17)&&availableMetrics().includes(state.metric)&&Number.isFinite(state.baseTime)&&state.baseTime>=1&&state.baseTime<=100000&&Number.isFinite(state.baseIng)&&state.baseIng>=0&&state.baseIng<=54&&Number.isFinite(state.baseSkill)&&state.baseSkill>=0&&state.baseSkill<=54;
 }
 if(!validState())state={...SleepLab.defaults};
 if(current().specialty==='berry')state.metric='energy';
@@ -9662,7 +9665,7 @@ function update(){
  for(const id of ['baseTime','baseIng','baseSkill'])if(!$(id).checkValidity()){$('error').textContent='基礎データを入力範囲内の数値で指定してください。直前の有効な結果を表示中です。';return;}
  if(!validState()){$('error').textContent='入力値を確認してください。';return;}
  $('error').textContent='';$('csv').disabled=false;
- const ckey=JSON.stringify([state.pokemon,state.level,state.skillEvent,state.collectionHours,state.berryFavorite,state.fieldBonus,state.cookMultiplier,state.mainLevel,state.food1,state.food2,state.food3,state.baseTime,state.baseIng,state.baseSkill]);
+ const ckey=JSON.stringify([state.pokemon,state.level,state.skillEvent,state.collectionHours,state.teamHelpingBonus,state.berryFavorite,state.fieldBonus,state.cookMultiplier,state.mainLevel,state.food1,state.food2,state.food3,state.baseTime,state.baseIng,state.baseSkill]);
  if(ckey!==cacheKey){allRows=SleepLab.population(state);cacheKey=ckey;}
  const p=current(),selected=SleepLab.calculate(state,state.nature,ids),s=SleepLab.stats(allRows,selected,state.metric),n=SleepLab.natures[state.nature];
  $('selectedSpecialty').textContent=specialtyNames[p.specialty]+'とくい';
@@ -9742,8 +9745,8 @@ for(const key of Object.keys(SleepLab.defaults)){
 $('reset').addEventListener('click',()=>{state={...SleepLab.defaults};rebuildSpeciesInputs();syncInputs();update();});
 function csvText(){
  const p=current(),slots=SleepLab.foodSlots(state),foodIds=Object.keys(SleepLab.foods);
- const lines=[['ポケモン','回収間隔h','所持上限','得意','Lv','第1食材','第2食材','第3食材','基礎スキルLv','基準秒','基礎食材確率%','基礎スキル確率%','スキル発動回数補正','げんき','時間倍率','評価軸','全体順位','母集団数','性格','サブ1','サブ2','サブ3','サブ4','メインスキル','有効スキルLv',...foodIds.map(id=>SleepLab.foods[id].name+'/日'),'通常食材/日','きのみ/日','スキル回数/日','スキル食材基本分/日','食材合計/日','鍋拡張枠/日','総エナジー/日','きのみエナジー/日','食材エナジー/日','スキルエナジー/日（バースト含む）','バーストエナジー/日','好物一致','フィールド補正%','食材換算倍率','効果計算範囲','データ状態','同値代表数']];
- for(const r of topRows)lines.push([p.name,state.collectionHours,r.capacity,specialtyNames[p.specialty],state.level,...[0,1,2].map(i=>slots[i]?foodLabel(slots[i]):'未解放'),state.mainLevel,state.baseTime,state.baseIng,state.baseSkill,state.skillEvent?1.25:1,80,.52,metrics[state.metric],r.rank,allRows.length,SleepLab.natures[r.natureId].name,...[0,1,2,3].map(i=>r.ids[i]===undefined?'未解放':SleepLab.subs[r.ids[i]].name),p.skillName,r.effectiveLevel,...foodIds.map(id=>r[id]),r.direct,r.berries,r.skill,r.random,r.total,r.pot,r.energy,r.berryEnergy,r.ingredientEnergy,r.skillEnergy,r.burstEnergy,state.berryFavorite,state.fieldBonus,state.cookMultiplier,p.effectNote,p.provisional?'暫定パラメータ':'公開データの推定値',r.groupCount||1]);
+ const lines=[['ポケモン','回収間隔h','味方おてボ枚数','所持上限','得意','Lv','第1食材','第2食材','第3食材','基礎スキルLv','基準秒','基礎食材確率%','基礎スキル確率%','スキル発動回数補正','げんき','時間倍率','評価軸','全体順位','母集団数','性格','サブ1','サブ2','サブ3','サブ4','メインスキル','有効スキルLv',...foodIds.map(id=>SleepLab.foods[id].name+'/日'),'通常食材/日','きのみ/日','スキル回数/日','スキル食材基本分/日','食材合計/日','鍋拡張枠/日','総エナジー/日','きのみエナジー/日','食材エナジー/日','スキルエナジー/日（バースト含む）','バーストエナジー/日','好物一致','フィールド補正%','食材換算倍率','効果計算範囲','データ状態','同値代表数']];
+ for(const r of topRows)lines.push([p.name,state.collectionHours,state.teamHelpingBonus,r.capacity,specialtyNames[p.specialty],state.level,...[0,1,2].map(i=>slots[i]?foodLabel(slots[i]):'未解放'),state.mainLevel,state.baseTime,state.baseIng,state.baseSkill,state.skillEvent?1.25:1,80,.52,metrics[state.metric],r.rank,allRows.length,SleepLab.natures[r.natureId].name,...[0,1,2,3].map(i=>r.ids[i]===undefined?'未解放':SleepLab.subs[r.ids[i]].name),p.skillName,r.effectiveLevel,...foodIds.map(id=>r[id]),r.direct,r.berries,r.skill,r.random,r.total,r.pot,r.energy,r.berryEnergy,r.ingredientEnergy,r.skillEnergy,r.burstEnergy,state.berryFavorite,state.fieldBonus,state.cookMultiplier,p.effectNote,p.provisional?'暫定パラメータ':'公開データの推定値',r.groupCount||1]);
  return '\ufeff'+lines.map(row=>row.map(x=>'"'+String(x).replaceAll('"','""')+'"').join(',')).join('\r\n');
 }
 $('csv').addEventListener('click',()=>{
@@ -10094,7 +10097,7 @@ function renderComparison(){
   const name=document.createElement('strong');name.textContent=slot+'：'+p.name+' Lv.'+c.level;profile.append(img,name);box.append(profile);
   const summary=document.createElement('p');summary.className='help';summary.textContent=SleepLab.natures[c.nature].name+' / '+[c.sub0,c.sub1,c.sub2,c.sub3??-1].slice(0,SleepLab.countSlots(c.level)).map(id=>id<0?'なし':SleepLab.subs[id].short).join('・');box.append(summary);
   const foods=document.createElement('p');foods.className='help';foods.textContent=SleepLab.foodSlots(c).map(foodLabel).join(' / ');box.append(foods);
-  const conditions=document.createElement('p');conditions.className='help';conditions.textContent='回収'+c.collectionHours+'時間 / 所持'+results[slot].capacity+'個 / フィールド+'+c.fieldBonus+'% / 食材×'+c.cookMultiplier+' / スキル発動×'+(c.skillEvent?1.25:1);box.append(conditions);
+  const conditions=document.createElement('p');conditions.className='help';conditions.textContent='回収'+c.collectionHours+'時間 / 味方おてボ'+(c.teamHelpingBonus??0)+'枚 / 所持'+results[slot].capacity+'個 / フィールド+'+c.fieldBonus+'% / 食材×'+c.cookMultiplier+' / スキル発動×'+(c.skillEvent?1.25:1);box.append(conditions);
   const label=document.createElement('label');label.className='check';const checkbox=document.createElement('input');checkbox.type='checkbox';checkbox.checked=c.berryFavorite;checkbox.setAttribute('aria-label',slot+'のカビゴン好物きのみ一致');checkbox.addEventListener('change',()=>{comparison[slot].berryFavorite=checkbox.checked;saveComparison();renderComparison();});label.append(checkbox,document.createTextNode('カビゴンの好物きのみ（2倍）'));box.append(label);
   const load=document.createElement('button');load.type='button';load.className='button';load.textContent=slot+'を入力欄で編集';load.addEventListener('click',()=>{state={...SleepLab.defaults,...c};$('pokemonSearch').value='';rebuildSpeciesInputs();syncInputs();update();$('openNature').focus();});box.append(load);
  }
@@ -10104,7 +10107,7 @@ function renderComparison(){
  const rows=[['総エナジー','energy',0],['きのみエナジー','berryEnergy',0],['食材エナジー','ingredientEnergy',0],['スキルエナジー','skillEnergy',0],['通常収集の食材数','direct',1],['スキル由来の食材数','random',1],['食材数の合計','total',1],['通常きのみ数','berries',1],['スキル発動回数','skill',2],...ids.map(id=>[SleepLab.foods[id].name,id,1])];
  for(const [label,key,digits] of rows){const tr=document.createElement('tr');const title=document.createElement('th');title.scope='row';const isFood=Object.hasOwn(SleepLab.foods,key);if(isFood)title.append(foodImage(key,true));title.append(label);tr.append(title);for(const slot of ['A','B']){const td=document.createElement('td');td.textContent=results[slot]?results[slot][key].toLocaleString('ja-JP',{minimumFractionDigits:digits,maximumFractionDigits:digits}):'—';tr.append(td);}const diff=document.createElement('td');if(results.A&&results.B){const value=results.A[key]-results.B[key];diff.textContent=(value>0?'+':'')+value.toLocaleString('ja-JP',{minimumFractionDigits:digits,maximumFractionDigits:digits});diff.className=value>0?'positive':value<0?'negative':'';}else diff.textContent='—';tr.append(diff);(isFood?foodBody:body).append(tr);}
  const both=comparison.A&&comparison.B;
- $('compareNotice').textContent=both?(['level','collectionHours','fieldBonus','cookMultiplier','skillEvent'].some(key=>(comparison.A[key]??false)!==(comparison.B[key]??false))?'比較条件に違いがあります。各カードのレベル・回収間隔・換算条件をご確認ください。':'レベル・回収間隔・換算条件は同じです。'):'AとBを登録すると差を表示します。';
+ $('compareNotice').textContent=both?(['level','collectionHours','teamHelpingBonus','fieldBonus','cookMultiplier','skillEvent'].some(key=>(comparison.A[key]??SleepLab.defaults[key])!==(comparison.B[key]??SleepLab.defaults[key]))?'比較条件に違いがあります。各カードのレベル・回収間隔・換算条件をご確認ください。':'レベル・回収間隔・換算条件は同じです。'):'AとBを登録すると差を表示します。';
 }
 for(const slot of ['A','B'])$('saveCompare'+slot).addEventListener('click',()=>{if($('error').textContent){$('compareNotice').textContent='入力エラーを修正してから登録してください。';return;}comparison[slot]={...state};saveComparison();renderComparison();});
 $('clearCompare').addEventListener('click',()=>{comparison={A:null,B:null};saveComparison();renderComparison();});
