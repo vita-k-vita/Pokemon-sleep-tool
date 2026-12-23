@@ -296,7 +296,7 @@ main { padding-top: 14px; }
 .party-inputs, .party-results { padding: 16px; }
 .party-inputs input[type="file"] { max-width: 100%; }
 .party-options, .party-member-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 8px 0; }
-.party-member-controls { grid-template-columns: minmax(0, 1fr) 74px; }
+.party-collection-options { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .party-member-controls select, .party-member-controls input, .party-options select, .party-options input { width: 100%; min-height: 38px; padding: 4px 6px; }
 .party-member { border-top: 1px solid var(--line); padding: 5px 0; }
 .party-member-controls > label { margin: 0; }
@@ -347,7 +347,7 @@ main { padding-top: 14px; }
 
 .party-layout>.party-examples{margin-top:0}
 #partyPanel>[aria-labelledby="partyResultTitle"]{margin-top:14px}
-.party-member-controls{grid-template-columns:minmax(0,1fr) minmax(115px,.7fr)}
+.party-member-controls{grid-template-columns:minmax(0,.7fr) minmax(92px,1fr) minmax(0,1.4fr)}
 .party-level-control{display:grid;grid-template-columns:1fr 1fr;gap:4px;align-items:end}
 .party-level-control label{margin:0}
 .party-level-control select{font-size:12px}
@@ -678,11 +678,13 @@ main { padding-top: 14px; }
    <input id="partyImage" type="file" accept="image/*" aria-describedby="partyImageHelp partyImportStatus">
    <p class="help" id="partyImageHelp">「レベル」表示で5匹の名前とレベルが写った画像を選択。画像はブラウザ内で処理し、OCRの読み込み時に通信します。</p>
    <p class="help" id="partyImportStatus" role="status"></p></details>
-   <div class="party-options">
+   <div class="party-options party-collection-options">
     <div><label for="partyDays">集める期間</label><select id="partyDays"><option value="1">1日</option><option value="3">3日</option><option value="7">7日</option></select></div>
     <div><label for="partyHours">回収頻度</label><select id="partyHours"><option value="4">4時間ごと</option><option value="6">6時間ごと</option></select></div>
+    <div><label for="partyHelpingBonus">おてボ合計</label><select id="partyHelpingBonus"><option value="0">0枚</option><option value="1">1枚</option><option value="2">2枚</option><option value="3">3枚</option><option value="4">4枚</option><option value="5">5枚</option></select></div>
    </div>
    <h3 id="partyMemberTitle">メンバーと食材構成</h3>
+   <p class="help">サブスキルはLv.10から1枠、Lv.25から2枠を反映します。両方選ぶと食材Mが先に解放されます。おてボは本人を含む合計枚数で、1枚につき5%、おてスピと合わせて最大35%です。</p>
    <div id="partyMembers"></div>
   </section>
  <section class="panel party-results party-examples" aria-labelledby="partyExampleTitle">
@@ -696,16 +698,16 @@ main { padding-top: 14px; }
    <label class="check"><input id="partyExampleAAA" type="checkbox">AAAのみ（Lv.30はAA）</label>
    <label class="check"><input id="partyExampleCamp" type="checkbox">いいキャンプチケットあり</label>
   </div>
-  <fieldset class="party-fixed"><legend>固定メンバー</legend><div id="partyExampleFixed"></div><p class="help">登録時は固定がオン。固定枠は入力したレベル・食材を使います。</p></fieldset>
+  <fieldset class="party-fixed"><legend>固定メンバー</legend><div id="partyExampleFixed"></div><p class="help">登録時は固定がオン。固定枠は入力したレベル・食材・サブスキルを使います。</p></fieldset>
   <button id="partyExampleRun" class="button" type="button">編成例を計算</button>
-  <details class="party-compact-details"><summary>編成例の計算条件</summary><p class="help">食材とくい・AAA・自動枠のレベルは自動追加枠に適用します。上で選んだ期間を使い、4時間に1回回収する前提で試算します。ポケモンごとの最大所持数を反映します。キャンチケありでは、おてつだい速度・所持上限が1.2倍（所持上限の端数は切り捨て）になります。編成例の食数は食材量から計算します。性格補正なし・食材確率アップMのみ・げんき80%での通常収集を使用し、同じ図鑑番号は1匹までで、同じ顔ぶれの編成は1通りにまとめます。ミュウは初期食材（エッグ・ハーブ、3枠目未解放）で計算します。最大10通りを表示します。作れる食数が多い順で、同じ食数なら調理後に余る全食材の基礎エナジーが高い順です。1食未満は各食材の充足率（各100%を上限）の平均順です。</p></details>
+  <details class="party-compact-details"><summary>編成例の計算条件</summary><p class="help">食材とくい・AAA・自動枠のレベルは自動追加枠に適用します。上で選んだ期間を使い、4時間に1回回収する前提で試算します。ポケモンごとの最大所持数を反映します。キャンチケありでは、おてつだい速度・所持上限が1.2倍（所持上限の端数は切り捨て）になります。編成例の食数は食材量から計算します。自動枠は食材確率アップMで計算します。おてボ合計は全枠に適用します。性格補正なし・げんき80%での通常収集を使用し、同じ図鑑番号は1匹までで、同じ顔ぶれの編成は1通りにまとめます。ミュウは初期食材（エッグ・ハーブ、3枠目未解放）で計算します。最大10通りを表示します。作れる食数が多い順で、同じ食数なら調理後に余る全食材の基礎エナジーが高い順です。1食未満は各食材の充足率（各100%を上限）の平均順です。</p></details>
   <p id="partyExampleStatus" class="help" role="status"></p>
   <div id="partyExampleResult"></div>
  </section>
  </div>
   <section class="panel party-results" aria-labelledby="partyResultTitle">
    <h3 id="partyResultTitle">作れるレシピの目安</h3>
-   <p class="help">通常収集の期待値を合算します。げんき80%、性格・サブスキル補正なし。スキル由来の食材、手持ちの在庫、イベント補正は計算に含みません。</p>
+   <p class="help">通常収集の期待値を合算します。げんき80%、性格補正なし。選んだサブスキルとおてボ合計を反映します。スキル由来の食材、手持ちの在庫、イベント補正は計算に含みません。</p>
    <div class="party-options">
     <div><label for="partyCategory">料理カテゴリ</label><select id="partyCategory"><option value="">すべて</option><option>カレー・シチュー</option><option>サラダ</option><option>デザート・ドリンク</option></select></div>
     <div><label for="partyPot">鍋の容量（任意）</label><input id="partyPot" type="number" min="1" step="1" placeholder="指定なし" inputmode="numeric"></div>
@@ -11049,15 +11051,24 @@ const EVOLUTION_CONDITIONS={
 
 let partyRoster=[];
 const PartyPlanner = (() => {
- function inventory(members, days, collectionHours) {
+ const ingredientFinderM=SleepLab.subs.findIndex(sub=>sub.name==='食材確率アップM');
+ const helpingSpeedM=SleepLab.subs.findIndex(sub=>sub.name==='おてつだいスピードM');
+ const skillChoices={
+  none:[], ingredient:[ingredientFinderM], speed:[helpingSpeedM],
+  both:[ingredientFinderM,helpingSpeedM]
+ };
+ function subskills(selection='none') {
+  return skillChoices[selection];
+ }
+ function inventory(members, days, collectionHours, teamHelpingBonus=0) {
   const totals = Object.fromEntries(Object.keys(SleepLab.foods).map(id => [id, 0]));
   for (const member of members) {
    const species = SleepLab.species[member.pokemon];
    if (!species || !Number.isInteger(member.level) || member.level < 1 || member.level > 70) continue;
    const result = SleepLab.calculate({
-    ...SleepLab.defaults, ...member, collectionHours,
+    ...SleepLab.defaults, ...member, collectionHours, teamHelpingBonus,
     baseTime: species.time, baseIng: species.ing, baseSkill: species.skill
-   }, 0, []);
+   }, 0, subskills(member.subskills));
    for (const id of species.foods) totals[id] += result[id] * days;
   }
   return totals;
@@ -11165,13 +11176,13 @@ const PartyPlanner = (() => {
   const matches = Object.entries(SleepLab.species).filter(([, species]) => SleepLab.normalizeSearch(species.name) === name);
   return matches.length === 1 ? matches[0][0] : '';
  }
- return {inventory, meals, ingredientNeeds, teamBar, memberCrops, isLevelInk, locateLevel, parseLevel, parseName};
+ return {inventory, subskills, meals, ingredientNeeds, teamBar, memberCrops, isLevelInk, locateLevel, parseLevel, parseName};
 })();
 
 (() => {
  const byId = id => document.getElementById(id);
- const members = Array.from({length: 5}, () => ({pokemon: '', level: null}));
- const speciesList = Object.entries(SleepLab.species).sort(([, a], [, b]) => a.name.localeCompare(b.name, 'ja'));
+ const members = Array.from({length: 5}, () => ({pokemon: '', level: null, subskills: 'none'}));
+ const speciesList = Object.entries(SleepLab.species).sort(([, a], [, b]) => Number(a.dex)-Number(b.dex)||a.name.localeCompare(b.name,'ja'));
  const format = new Intl.NumberFormat('ja-JP', {maximumFractionDigits: 1});
  const editor = byId('partyMembers');
 
@@ -11223,7 +11234,7 @@ const PartyPlanner = (() => {
   const category = byId('partyCategory').value;
   const pot = byId('partyPot');
   const valid = members.filter(member => member.pokemon && member.level).length;
-  const totals = PartyPlanner.inventory(members, days, hours);
+  const totals = PartyPlanner.inventory(members, days, hours, Number(byId('partyHelpingBonus').value));
   const status = byId('partyResultStatus');
   const foods = byId('partyFoodTotals');
   const list = byId('partyRecipes');
@@ -11304,7 +11315,20 @@ const PartyPlanner = (() => {
  members.forEach((member, index) => {
   const card = document.createElement('section');
   card.className = 'party-member';
-  card.innerHTML = '<div class="party-member-controls"><div><label for="partyMemberSpecies' + index + '">メンバー' + (index + 1) + '</label><select id="partyMemberSpecies' + index + '" data-pokemon-icons></select></div><div class="party-level-control"><label>レベル<input type="number" min="1" max="70" step="1" inputmode="numeric"></label><select class="party-level-preset" aria-label="レベルの候補"><option value="">候補</option><option value="1">Lv.1</option><option value="30">Lv.30</option><option value="60">Lv.60</option></select></div></div><p class="help party-member-note" hidden></p><div class="party-slots"></div>';
+  card.innerHTML = '<div class="party-member-controls"><div><label for="partyMemberSpecies' + index + '">メンバー' + (index + 1) + '</label><select id="partyMemberSpecies' + index + '" data-pokemon-icons data-icon-only></select></div><div class="party-level-control"><label>レベル<input type="number" min="1" max="70" step="1" inputmode="numeric"></label><select class="party-level-preset" aria-label="レベルの候補"><option value="">候補</option><option value="1">Lv.1</option><option value="30">Lv.30</option><option value="60">Lv.60</option></select></div></div><p class="help party-member-note" hidden></p><div class="party-slots"></div>';
+  const subskills = document.createElement('select');
+  subskills.setAttribute('aria-label', 'メンバー' + (index + 1) + 'のサブスキル');
+  for (const [value, label] of [['none','サブスキルなし'],['ingredient','食材確率アップM'],['speed','おてつだいスピードM'],['both','食材M＋おてスピM']]) {
+   subskills.add(new Option(label, value));
+  }
+  const subskillField = document.createElement('label');
+  subskillField.textContent = 'サブスキル';
+  subskillField.append(subskills);
+  card.querySelector('.party-member-controls').append(subskillField);
+  subskills.addEventListener('change', () => {
+   member.subskills = subskills.value;
+   renderResults();
+  });
   const select = card.querySelector('select');
   const level = card.querySelector('input');
   select.add(new Option('ポケモンを選択', ''));
@@ -11431,39 +11455,38 @@ const PartyPlanner = (() => {
    try { await worker?.terminate(); } finally { input.disabled = false;input.value = ''; }
   }
  });
- for (const id of ['partyDays','partyHours','partyCategory','partyPot','partyShortageLimit']) byId(id).addEventListener('input',renderResults);
+ for (const id of ['partyDays','partyHours','partyHelpingBonus','partyCategory','partyPot','partyShortageLimit']) byId(id).addEventListener('input',renderResults);
  renderResults();
 })();
 
 const PartyExamples=(()=>{
  const cache=new Map();
- const ingredientFinderM=SleepLab.subs.findIndex(sub=>sub.name==='食材確率アップM');
 
  function slotsAt(pokemon,level){
   const p=SleepLab.species[pokemon];
   const slots=pokemon==='mew'?[[p.slots[0].find(food=>food.id==='egg')],[p.slots[1].find(food=>food.id==='herb')]]:p.slots;
   return slots.slice(0,SleepLab.countFoodSlots(level));
  }
- function evaluate(pokemon,foods,level,hours,campTicket){
+ function evaluate(pokemon,foods,level,hours,campTicket,teamHelpingBonus,subskills='ingredient'){
   const p=SleepLab.species[pokemon];
   const result=SleepLab.calculate({
-   ...SleepLab.defaults,pokemon,level,collectionHours:hours,campTicket,mainLevel:1,foodSlotLimit:foods.length,
+   ...SleepLab.defaults,pokemon,level,collectionHours:hours,campTicket,teamHelpingBonus,mainLevel:1,foodSlotLimit:foods.length,
    baseTime:p.time,baseIng:p.ing,baseSkill:p.skill,
    food1:foods[0].id,food2:foods[1]?.id??p.defaultFood2,food3:foods[2]?.id??p.defaultFood3
-  },0,[ingredientFinderM]);
+  },0,PartyPlanner.subskills(subskills));
   const letters=[...new Set(p.slots.flat().map(food=>food.id))];
   const layout=letters.length<=3?foods.map(food=>'ABC'[letters.indexOf(food.id)]).join(''):'';
   return {pokemon,species:p,foods,layout,result,level};
  }
- function candidates(level,hours,ingredientOnly,campTicket){
-  const key=level+'|'+hours+'|'+campTicket;
+ function candidates(level,hours,ingredientOnly,campTicket,teamHelpingBonus){
+  const key=level+'|'+hours+'|'+campTicket+'|'+teamHelpingBonus;
   if(!cache.has(key)){
    const entries=[];
    for(const pokemon of Object.keys(SleepLab.species)){
     const slots=slotsAt(pokemon,level);
     const layouts=slots.reduce((rows,slot)=>rows.flatMap(row=>slot.map(food=>[...row,food])),[[]]);
     for(const foods of layouts){
-     entries.push(evaluate(pokemon,foods,level,hours,campTicket));
+     entries.push(evaluate(pokemon,foods,level,hours,campTicket,teamHelpingBonus));
     }
    }
    cache.set(key,entries);
@@ -11471,7 +11494,7 @@ const PartyExamples=(()=>{
   return cache.get(key).filter(entry=>!ingredientOnly||entry.species.specialty==='ingredient');
  }
 
- function recommend(recipe,{count,level,hours,days,ingredientOnly,aaaOnly=false,campTicket=false,fixed=[]}){
+ function recommend(recipe,{count,level,hours,days,ingredientOnly,aaaOnly=false,campTicket=false,teamHelpingBonus=0,fixed=[]}){
   const needs=Object.entries(recipe.ingredients);
   const recipeEnergy=needs.reduce((sum,[id,count])=>sum+SleepLab.foods[id].value*count,0);
   const entryFor=(member,index)=>({
@@ -11479,11 +11502,11 @@ const PartyExamples=(()=>{
    energy:Object.entries(SleepLab.foods).reduce((sum,[id,food])=>sum+member.result[id]*days*food.value,0),
    amounts:needs.map(([id])=>member.result[id]*days)
   });
-  const entries=candidates(level,hours,false,campTicket).map(entryFor);
+  const entries=candidates(level,hours,false,campTicket,teamHelpingBonus).map(entryFor);
   const locked=fixed.map((config,index)=>{
    if(!SleepLab.species[config.pokemon]||!SleepLab.validLevel(config.level))return null;
    const foods=slotsAt(config.pokemon,config.level).map((slot,i)=>config.pokemon==='mew'?slot[0]:slot.find(food=>food.id===config['food'+(i+1)]));
-   return foods.every(Boolean)?entryFor(evaluate(config.pokemon,foods,config.level,hours,campTicket),-index-1):null;
+   return foods.every(Boolean)?entryFor(evaluate(config.pokemon,foods,config.level,hours,campTicket,teamHelpingBonus,config.subskills),-index-1):null;
   });
   if(locked.some(entry=>!entry)||locked.length>count||new Set(locked.map(entry=>entry.number)).size!==locked.length)return [];
   const pool=entries.filter(({member})=>(!ingredientOnly||member.species.specialty==='ingredient')&&
@@ -11575,6 +11598,7 @@ const PartyExamples=(()=>{
   const level=Number($('partyExampleLevel').value),count=Number($('partyExampleCount').value);
   const campTicket=$('partyExampleCamp').checked;
   const days=Number($('partyDays').value);
+  const teamHelpingBonus=Number($('partyHelpingBonus').value);
   const fixed=[...fixedBox.querySelectorAll('input:checked')].map(input=>partyRoster[Number(input.value)]);
   if(fixed.some(member=>!SleepLab.validLevel(member.level))){
    output.replaceChildren();
@@ -11586,10 +11610,10 @@ const PartyExamples=(()=>{
    status.textContent=fixed.length>count?'編成人数は固定メンバー数以上にしてください。':'同じ図鑑番号のポケモンは1匹だけ固定できます。';
    return;
   }
-  const examples=PartyExamples.recommend(recipe,{level,count,days,hours:4,campTicket,fixed,ingredientOnly:$('partyExampleIngredient').checked,aaaOnly:$('partyExampleAAA').checked});
+  const examples=PartyExamples.recommend(recipe,{level,count,days,hours:4,campTicket,teamHelpingBonus,fixed,ingredientOnly:$('partyExampleIngredient').checked,aaaOnly:$('partyExampleAAA').checked});
   output.replaceChildren();
   if(!examples.length){status.textContent='指定の人数で候補が見つかりませんでした。';return;}
-  status.textContent=count+'匹 / Lv.'+level+' / '+days+'日間 / 4時間ごとに回収 / キャンチケ'+(campTicket?'あり':'なし')+' · '+examples.length+'通り';
+  status.textContent=count+'匹 / Lv.'+level+' / '+days+'日間 / 4時間ごとに回収 / キャンチケ'+(campTicket?'あり':'なし')+' / おてボ'+teamHelpingBonus+'枚 · '+examples.length+'通り';
   const dish=document.createElement('div');dish.className='recipe-card-top';
   const picture=document.createElement('img');picture.src=recipe.image;picture.alt='';picture.className='dish-picture';
   const dishName=document.createElement('strong');dishName.textContent=recipe.name;
